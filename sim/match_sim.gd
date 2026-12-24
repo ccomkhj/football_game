@@ -454,15 +454,17 @@ func _try_save(k: SimPlayer) -> bool:
 	var seg := Geometry2D.get_closest_point_to_segment(k.pos, Vector2(ball_prev.x, ball_prev.z), b)
 	var off := seg - k.pos
 	var reach := 0.85
+	var stretch := 0.0 ## 0 straight at the keeper, 1 at full length
 	if k.state == SimPlayer.State.DIVE:
 		var side := k.state_dir.normalized()
 		var along := clampf(off.dot(side), 0.0, 1.25)
 		off -= side * along
+		stretch = along / 1.25
 		reach = 0.55
 	if off.length() > reach or ball.pos.y > 2.55:
 		return false
 	var hard := clampf((speed - 12.0) / 22.0, 0.0, 1.0)
-	if rng.randf() > lerpf(0.86, 0.98, k.a("keeping")) - hard * 0.12:
+	if rng.randf() < lerpf(0.10, 0.02, k.a("keeping")) + hard * (0.04 + 0.42 * stretch):
 		k.no_touch = 0.5
 		events.append({"type": "kick", "power": 0.3})
 		ball.vel *= 0.75
@@ -500,7 +502,7 @@ func kick(p: SimPlayer, act: Command.Act, aim: Vector2, power: float) -> void:
 	match act:
 		Command.Act.SHOOT:
 			var side := clampf(aim.y * 1.5, -1.0, 1.0)
-			var at := Vector3(goal_of(1 - p.team).x, lerpf(0.3, 2.9, power * power), side * 3.1)
+			var at := Vector3(goal_of(1 - p.team).x, lerpf(0.3, 2.9, power * power), side * 3.3)
 			shoot(p, at, power, p.close)
 		Command.Act.PASS, Command.Act.THROUGH, Command.Act.LOB:
 			var mate := _receiver(p, aim, power, act)

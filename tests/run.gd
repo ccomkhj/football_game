@@ -1,6 +1,6 @@
 extends SceneTree
 ## Behaviour tests. godot --headless --path . -s tests/run.gd -- <group>
-## Groups: response, rules, club. tests/run.sh runs them all in parallel.
+## Groups: response, rules, club, human. tests/run.sh runs them all in parallel.
 var failed := 0
 
 func check(ok: bool, what: String) -> void:
@@ -95,6 +95,25 @@ func _rules() -> void:
 	shot.call(Vector3(52.5, 1.0, 3.66 + 0.06))
 	check(m.score[0] == 1, "a ball against the post stays out")
 
+	var long_goals := 0
+	for i in 40:
+		m = MatchSim.new(MakeTeam.even("H", 50), MakeTeam.even("A", 50, 100), i + 1)
+		m.phase = MatchSim.Phase.PLAY
+		for q in m.players:
+			if not q.keeper:
+				q.pos = Vector2(-40 + q.slot, 30)
+		m.players[9].pos = Vector2(27.5, 0)
+		m.ball.pos = Vector3(28.2, 0.11, 0)
+		m.owner = m.players[9]
+		m.last_touch = m.owner
+		m.kick(m.owner, Command.Act.SHOOT, Vector2.RIGHT.rotated(0.3 * (i % 3 - 1)), 0.55)
+		for t in 150:
+			m.tick()
+			if m.phase != MatchSim.Phase.PLAY or m.owner != null:
+				break
+		long_goals += m.score[0]
+	check(long_goals <= 10, "keepers stop most shots from 25 m, %d of 40 went in" % long_goals)
+
 	m = _in_play(7)
 	var striker := m.players[9]
 	for q in m.players:
@@ -159,3 +178,62 @@ func _club() -> void:
 			c.apply_result(_play(c, 1 if c.league.round_no % 3 else 3, 1))
 		c.finish_season(season % 3)
 	check(c.lineup.size() == 11 and c.league.season == 26, "the club can still field a team after 25 seasons, squad %d" % c.squad.size())
+
+## A simple scripted person: runs at goal, passes under pressure, shoots when close, chases and tackles.
+func _person(m: MatchSim) -> void:
+	var c := m.commands[0]
+	var p := m.controlled[0]
+	c.move = Vector2.ZERO
+	c.sprint = false
+	if p == null or m.tick_no % 6 != 0 and c.act == Command.Act.NONE and m.phase == MatchSim.Phase.PLAY and m.owner != p:
+		if p != null and m.owner != null:
+			c.move = (m.ball.flat() - p.pos).limit_length(1.0)
+			c.sprint = true
+		return
+	var goal := m.goal_of(1)
+	if m.phase == MatchSim.Phase.RESTART:
+		if m.restart_team == 0 and m.taker_ready():
+			c.move = Vector2(m.dir[0], 0.3).normalized()
+			c.act = Command.Act.PASS
+			c.power = 0.3
+	elif m.owner == p:
+		c.move = (goal - p.pos).normalized()
+		c.sprint = m.pressure(p) < 0.2
+		if p.pos.distance_to(goal) < 19.0:
+			c.move = Vector2(m.dir[0], 0.6 if m.tick_no % 2 else -0.6).normalized()
+			c.act = Command.Act.SHOOT
+			c.power = 0.55
+		elif m.pressure(p) > 0.5 and m.owner_since > 0.3:
+			c.act = Command.Act.PASS
+			c.power = 0.3
+	elif m.owner != null and m.owner.team == 1:
+		var d := m.ball.flat() - p.pos
+		c.move = d.limit_length(1.0)
+		c.sprint = true
+		if d.length() < 1.6:
+			c.act = Command.Act.TACKLE
+		elif d.length() > 14.0:
+			c.act = Command.Act.SWITCH
+
+func _human() -> void:
+	var goals := [0, 0]
+	var passes := 0
+	var done := 0
+	var shots := 0
+	for s in 4:
+		var m := MatchSim.new(MakeTeam.even("H", 55), MakeTeam.even("A", 50, 100), 40 + s, 90.0)
+		m.commands[0] = Command.new()
+		var n := 0
+		while m.phase != MatchSim.Phase.FULL_TIME and n < 40000:
+			_person(m)
+			m.tick()
+			n += 1
+		done += 1 if m.phase == MatchSim.Phase.FULL_TIME else 0
+		for t in 2:
+			goals[t] += m.score[t]
+		passes += m.stats[0].completed
+		shots += m.stats[0].shots
+	print("  a scripted person scored %d, conceded %d, completed %d passes, took %d shots in four half-length matches" % [goals[0], goals[1], passes, shots])
+	check(done == 4, "every match with a human reaches full time")
+	check(passes > 40, "a human can string passes together")
+	check(shots >= 8, "a human can create shots")

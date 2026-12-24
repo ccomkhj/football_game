@@ -10,14 +10,14 @@ We will not beat EA on licences, motion capture or player likenesses, so we do n
 | --- | --- | --- |
 | Response | EA forum posts on FC 26 and FC 27 report late turns and late passes | A command acts on the next simulation tick. A command given just before the ball arrives is kept and played first time |
 | Fairness | Players suspect hidden help for one side | One rule set for both teams. No comeback boost. A test plays mirrored teams and fails on bias |
-| Progress | Collect player cards, then gamble on upgrades | Players grow from what they did in the match. Nothing is sold and nothing is random-roll |
+| Progress | Collect player cards, then gamble on upgrades | Players grow from what they did in the match. Nothing is sold and no upgrade is a gamble |
 | Belonging | The squad is a card collection | One club, one ground, one academy. You see it grow from the pitch |
 
 Evidence is thin on FC Online itself. The complaints we found are mostly about the console games, and they are player opinions. Test these claims with real FC Online players before spending on them.
 
 ## The loop
 
-1. Play a league match, about five minutes.
+1. Play a league match, about six minutes.
 2. Players improve in the skills they used. Passing teams become better passers.
 3. Gate money comes in. Attendance depends on fans, results and stadium size.
 4. Spend it on one of four facilities.

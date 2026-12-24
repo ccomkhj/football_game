@@ -291,12 +291,14 @@ static func keep_goal(m: MatchSim, k: SimPlayer) -> void:
 		if k.react_t < lerpf(0.34, 0.19, k.a("keeping")):
 			k.want = k.pos
 			return
-		var t := maxf(0.0, (k.pos.x - b.x) * -out / coming)
+		var gap_x := maxf(0.0, (k.pos.x - b.x) * -out)
+		var t := (exp(Ball.DRAG * gap_x) - 1.0) / (Ball.DRAG * coming)
 		var z := b.y + m.ball.vel.z * t
 		var y := m.ball.pos.y + m.ball.vel.y * t - 4.9 * t * t
-		if t < 1.4 and absf(z) < Pitch.GOAL_HALF + 1.0 and y < 3.2:
+		if t < 1.8 and absf(z) < Pitch.GOAL_HALF + 1.0 and y < 3.2:
 			var need := z - k.pos.y
-			if absf(need) > 0.75 and t < 0.55:
+			## Move across while there is time. Dive only at the last moment.
+			if absf(need) > 0.75 and t < 0.36:
 				var pace := clampf((absf(need) - 0.8) / maxf(t, 0.08), 1.5, lerpf(3.8, 6.2, k.a("keeping")))
 				k.enter(SimPlayer.State.DIVE, 0.5, Vector2(0, signf(need) * pace))
 				return
