@@ -10,7 +10,7 @@ import sys
 
 import numpy as np
 from glb import Glb
-from human import BONES, ORDER, SCALE, Mesh, Source, calm, components
+from human import FACES, UNIT, round_iris, BONES, ORDER, SCALE, Mesh, Source, calm, components
 from looks import LOOKS, SHAPES
 from mocap import FPS, Bvh, Poser, ankle_heights, best_cycle, face_forward, mix, phase_shift, retarget, smooth_loop, to_local
 from PIL import Image, ImageFilter
@@ -140,6 +140,10 @@ class Bake:
         is_arm = self.src.weights[:, [ORDER.index(b) for b in ("upper_arm.L", "upper_arm.R", "forearm.L", "forearm.R", "hand.L", "hand.R")]].sum(1)
         c = np.stack([np.clip(is_arm - hand, 0, 1), smoothstep(.3, .6, hand), 0 * hand, 0 * hand + 1], 1)
         self.limbs = Mesh(self.generic, self.src.uv, arms + legs + chest, self.src.weights, c)
+        # Tuck the top of the chest under the neck, or its edge shows as teeth.
+        m = self.limbs
+        tuck = smoothstep(self.heads["neck"][1] - .03, self.heads["neck"][1] + .005, m.v[:, 1]) * (np.abs(m.v[:, 0]) < .13)
+        m.v -= m.n * (.009 * tuck)[:, None]
         for name, m in (("Shirt", self.shirt), ("Shorts", self.shorts), ("Socks", self.socks), ("Boots", self.boots), ("Limbs", self.limbs)):
             self.glb.mesh(name, [(name.lower(), m)])
             print(f"{name:8} {len(m.v)} vertices, {len(m.tri)} triangles")
@@ -170,15 +174,21 @@ class Bake:
         self.skin(i, look, placed, uv, faces)
         surf = [("skin", head)]
         v, euv, ef, ew = self.src.fit("eyes_low", verts)
-        surf.append(("eyes", Mesh(self.place(v), euv, ef, only_head(len(v)))))
+        surf.append(("eyes", round_iris(Mesh(self.place(v), euv, ef, only_head(len(v))))))
         folder = f"eyebrows/eyebrow{look['brow']:03d}"
         v, buv, bf, _ = self.src.fit(folder, verts)
+        v_brow = v
         m = Mesh(self.place(v), buv, bf, only_head(len(v)))
         m.v += m.n * .0006
         surf.append((f"brow{look['brow']:03d}", calm(m)))
         if look["hair"]:
             v, huv, hf, _ = self.src.fit(f"hair/{look['hair']}", verts)
             surf.append((f"hair_{look['hair']}", Mesh(self.place(v), huv, hf, only_head(len(v)))))
+        # Expressions move the skin and the eyebrows. Eyes and hair stay where they are.
+        for name, units in FACES.items():
+            bent = verts + sum(self.src.target(UNIT + u) * k for u, k in units.items())
+            head.morphs[name] = (self.place(bent) - placed)[head.src]
+            m.morphs[name] = (self.src.fit(folder, bent)[0] - v_brow)[m.src] * SCALE
         self.glb.mesh(f"Look{i:02d}", surf)
 
     def skin(self, i, look, placed, uv, faces):
@@ -247,7 +257,7 @@ class Bake:
         a = np.asarray(Image.open(f"{self.src.data}/eyes/materials/brown_eye.png").convert("RGB").resize((512, 512), Image.LANCZOS)).astype(float)
         grey = a.mean(2, keepdims=True)
         k = smoothstep(120, 60, grey)
-        a = a * (1 - k) + (a * .35 + grey * .65) * np.array([1.35, 1.0, .72]) * 1.75 * k
+        a = a * (1 - k) + grey * np.array([1.28, .98, .74]) * 1.9 * k
         a = np.where(k < .5, a * .9 + a.mean(2, keepdims=True) * .1, a)
         Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(f"{self.out}/eyes.jpg", quality=92)
 

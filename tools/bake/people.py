@@ -10,19 +10,19 @@ import sys
 import numpy as np
 from bake import Bake, only_head
 from glb import Glb
-from human import BONES, ORDER, Mesh, Source, calm
+from human import BONES, ORDER, Mesh, Source, calm, round_iris
 from mocap import FPS, Poser, to_local
 from PIL import Image
 
 M = "macrodetails/"
 PEOPLE = {
-    "edith": {"shape": {M + "caucasian-female-old": .9, M + "caucasian-female-young": .1, M + "universal-female-old-averagemuscle-averageweight": 1, "mouth/mouth-angles-up": .5, "nose/nose-point-up": .3},
+    "edith": {"shape": {"expression/units/caucasian/mouth-corner-puller": 0.35, M + "caucasian-female-old": .9, M + "caucasian-female-young": .1, M + "universal-female-old-averagemuscle-averageweight": 1, "mouth/mouth-angles-up": .5, "nose/nose-point-up": .3},
               "skin": "old_caucasian_female", "wear": ["female_elegantsuit01", "shoes03"], "hair": "ponytail01", "brow": 11, "tint": "c9c7c2", "pose": "idle"},
-    "walt": {"shape": {M + "african-male-old": .85, M + "african-male-young": .15, M + "universal-male-old-averagemuscle-averageweight": 1, "mouth/mouth-angles-up": .6, "cheek/l-cheek-bones-incr": .4, "cheek/r-cheek-bones-incr": .4},
-             "skin": "old_african_male", "wear": ["male_worksuit01", "fedora01", "shoes04"], "hair": None, "brow": 8, "tint": "b5b1aa", "pose": "idle"},
+    "walt": {"shape": {"expression/units/caucasian/mouth-corner-puller": 0.4, M + "african-male-old": .85, M + "african-male-young": .15, M + "universal-male-old-averagemuscle-averageweight": 1, "mouth/mouth-angles-up": .6, "cheek/l-cheek-bones-incr": .4, "cheek/r-cheek-bones-incr": .4},
+             "skin": "middleage_african_male", "wear": ["male_worksuit01", "fedora01", "shoes04"], "hair": None, "brow": 8, "tint": "b5b1aa", "pose": "idle"},
     "vane": {"shape": {M + "caucasian-male-old": .45, M + "caucasian-male-young": .55, M + "universal-male-young-averagemuscle-averageweight": 1, "nose/nose-hump-incr": .5, "chin/chin-width-decr": .4, "cheek/l-cheek-bones-incr": .6, "cheek/r-cheek-bones-incr": .6, "head/head-fat-decr": .5},
              "skin": "middleage_caucasian_male", "wear": ["male_elegantsuit01", "shoes03"], "hair": "short04", "brow": 12, "tint": "5b5650", "pose": "idle"},
-    "priya": {"shape": {M + "caucasian-female-young": .55, M + "asian-female-young": .25, M + "african-female-young": .2, M + "universal-female-young-averagemuscle-averageweight": 1, "mouth/mouth-angles-up": .4},
+    "priya": {"shape": {"expression/units/caucasian/mouth-corner-puller": 0.35, M + "caucasian-female-young": .55, M + "asian-female-young": .25, M + "african-female-young": .2, M + "universal-female-young-averagemuscle-averageweight": 1, "mouth/mouth-angles-up": .4},
               "skin": "young_caucasian_female", "tone": (.66, .53, .45), "wear": ["male_casualsuit05", "shoes01"], "hair": "long01", "brow": 7, "tint": "17100d", "pose": "idle"},
 }
 
@@ -41,6 +41,9 @@ class Person(Bake):
         for item in spec["wear"]:
             v, uv, f, w = src.fit(f"clothes/{item}", raw)
             hidden |= self.covered(item)
+            if "fedora" in item:  # a slightly larger hat, so the lining stays off the forehead
+                middle = (v.min(0) + v.max(0)) / 2
+                v = (v - middle) * [1.06, 1, 1.06] + middle + [0, .06, 0]
             surfaces.append((item, Mesh(self.place(v), uv, f, w if "fedora" not in item else only_head(len(v)))))
             self.copy(f"clothes/{item}", item)
         body = [fc for g, fc in src.faces if g == "body" and not all(a in hidden for a, _ in fc)]
@@ -49,7 +52,7 @@ class Person(Bake):
         im = np.asarray(Image.open(f"{assets}/skins/{spec['skin']}/{file[0]}").convert("RGB")).astype(float) * np.array(spec.get("tone", (1, 1, 1)))
         Image.fromarray(im.astype(np.uint8)).save(f"{out}/{key}_body.jpg", quality=93)
         v, uv, f, _ = src.fit("eyes_low", raw)
-        surfaces.append(("eyes", Mesh(self.place(v), uv, f, only_head(len(v)))))
+        surfaces.append(("eyes", round_iris(Mesh(self.place(v), uv, f, only_head(len(v))))))
         extra = [(f"eyebrows/eyebrow{spec['brow']:03d}", "brow")] + ([(f"hair/{spec['hair']}", "hair")] if spec["hair"] else [])
         for folder, name in extra:
             v, uv, f, _ = src.fit(folder, raw)

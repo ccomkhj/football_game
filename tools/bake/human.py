@@ -203,6 +203,7 @@ class Mesh:
         self.n = n[index[:, 0]]
         self.src = index[:, 0]
         self.uv2 = None
+        self.morphs = {}
         assert len(used) > 0
 
 
@@ -233,9 +234,29 @@ def components(count, faces):
     return list(out.values())
 
 
+UNIT = "expression/units/caucasian/"
+FACES = {
+    "blink": {"eye-left-closure": 1, "eye-right-closure": 1},
+    "smile": {"mouth-corner-puller": .8, "mouth-part-later": .25, "eye-left-slit": .3, "eye-right-slit": .3},
+    "talk": {"mouth-open": .45, "mouth-part-later": .2},
+    "worry": {"eyebrows-left-inner-up": .9, "eyebrows-right-inner-up": .9, "mouth-depression": .5},
+}
+
+
 def calm(brow):
     """The source eyebrows all frown. Lift the inner ends until the face rests."""
     x = np.abs(brow.v[:, 0] - brow.v[:, 0].mean())
     k = np.clip(1 - (x - x.min()) / (np.ptp(x) + 1e-9), 0, 1)
-    brow.v[:, 1] += .0034 * k - .0007
+    brow.v[:, 1] += .0024 * k - .0005
     return brow
+
+
+def round_iris(eyes):
+    """The low-poly eyes bend their texture until the pupil looks square. Project it straight from the front instead."""
+    for side in (1, -1):
+        on = eyes.v[:, 0] * side > 0
+        p = eyes.v[on]
+        middle, radius = (p.min(0) + p.max(0)) / 2, np.ptp(p[:, 1]) / 2
+        # In eyes.jpg one eye sits at 147, 363 of 512, with an iris 58 wide from the middle: half the eyeball.
+        eyes.uv[on] = np.array([147, 363]) / 512 + (p - middle)[:, :2] / radius * [1, -1] * 116 / 512
+    return eyes

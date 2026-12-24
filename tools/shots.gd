@@ -77,6 +77,10 @@ func _run() -> void:
 			main._play_chapter(main.club.squad[2].id)
 			await _wait(1.8)
 			await _shot("okoro")
+			main._scene(StoryScreen.ending(main.club.squad[2], {"title": "The round", "end": "Mrs. Adley hugged me.", "reward": {}, "trait": ""}), main.club.kit())
+			await _wait(1.6)
+			await _shot("smile")
+			main._play_chapter(main.club.squad[2].id)
 			var s: StoryScreen = main.ui.get_child(0)
 			while not s.ended:
 				s.reveal = 1e6

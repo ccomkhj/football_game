@@ -150,7 +150,12 @@ func open_hub(tab := "Home", b: Backdrop = null) -> void:
 func _scene(s: StoryScreen, kit: Kit) -> void:
 	var b: Backdrop = world
 	s.speaking.connect(func(who: String) -> void:
-		b.stage(s.me if who == "me" else null, kit, ["idle", "crossed"][s.at % 2] if who == "me" else "idle", -0.42, 2.25))
+		b.stage(s.me if who == "me" else null, kit, ["idle", "crossed"][s.at % 2] if who == "me" else "idle", -0.42, 2.25)
+		if b.guest != null:
+			b.guest.warmth = s.warmth)
+	s.talking.connect(func(on: bool) -> void:
+		if b.guest != null:
+			b.guest.talking = on)
 	_show(s)
 
 func _play_beat(beat: Dictionary) -> void:

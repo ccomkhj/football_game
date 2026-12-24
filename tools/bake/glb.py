@@ -44,7 +44,8 @@ class Glb:
         self.doc["scenes"][0]["nodes"].append(first)
 
     def mesh(self, name, surfaces):
-        """surfaces: [(material name, Mesh)]"""
+        """surfaces: [(material name, Mesh)]. Mesh.morphs may hold offsets by name; every surface then gets the same names."""
+        morphs = sorted({k for _, m in surfaces for k in m.morphs})
         prims = []
         for mat, m in surfaces:
             top = np.argsort(-m.w, axis=1)[:, :4]
@@ -65,7 +66,11 @@ class Glb:
                 names.append(mat)
             prims.append({"attributes": attr, "indices": self._acc(m.tri.astype(np.uint32).reshape(-1), "SCALAR", 5125, 34963),
                           "material": names.index(mat)})
+            if morphs:
+                prims[-1]["targets"] = [{"POSITION": self._acc(m.morphs.get(k, np.zeros_like(m.v)).astype(np.float32), "VEC3", 5126, 34962, True)} for k in morphs]
         self.doc["meshes"].append({"name": name, "primitives": prims})
+        if morphs:
+            self.doc["meshes"][-1].update(weights=[0.0] * len(morphs), extras={"targetNames": morphs})
         self.doc["nodes"].append({"name": name, "mesh": len(self.doc["meshes"]) - 1, "skin": 0})
         self.doc["scenes"][0]["nodes"].append(len(self.doc["nodes"]) - 1)
 

@@ -2,6 +2,7 @@ class_name StoryScreen
 extends Control
 ## Plays one scene: who speaks, what they say, a choice if there is one, and what it leads to.
 signal done(choice: int)
+signal talking(on: bool) ## while the words are appearing
 signal speaking(who: String) ## "me" for the player on the grass, otherwise a key in Cast.PEOPLE
 
 var lines: Array = []
@@ -15,6 +16,8 @@ var choice := -1
 var replied := false
 var ended := false
 var reveal := 0.0
+var was_talking := false
+var warmth := 0.4 ## how much the player smiles
 
 var portrait := TextureRect.new()
 var name_l := UiKit.title("", 34, UiKit.GOLD)
@@ -49,6 +52,7 @@ static func ending(p: PlayerCard, q: Dictionary) -> StoryScreen:
 	s.me = p
 	s.heading = q.title
 	s.small = "Quest complete"
+	s.warmth = 0.85
 	s.lines = [["me", q.end]]
 	s.after = [["Reward", Quests.reward_text(q.reward), UiKit.GRASS]]
 	if q["trait"] != "":
@@ -123,6 +127,10 @@ func _say(who: String, text: String) -> void:
 func _process(dt: float) -> void:
 	reveal += dt * 52.0
 	text_l.visible_characters = -1 if reveal >= text_l.text.length() else int(reveal)
+	var now := text_l.visible_characters >= 0
+	if now != was_talking:
+		was_talking = now
+		talking.emit(now)
 
 func _next() -> void:
 	if ended or list.get_child_count() > 0:

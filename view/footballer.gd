@@ -31,6 +31,12 @@ var lean := 0.0
 var last_facing := 0.0
 var last_state := SimPlayer.State.MOVE
 var last_state_t := 0.0
+var face: MeshInstance3D
+var face_now := {"blink": 0.0, "smile": 0.0, "talk": 0.0, "worry": 0.0}
+var face_i := {} ## blend shape index by name
+var blink_in := 1.0
+var talking := false
+var warmth := 0.3 ## a resting smile, 0 to 1
 var mood := 0 ## which celebration this player likes
 
 static func _load() -> void:
@@ -85,6 +91,10 @@ func dress(card: PlayerCard, kit: Kit, keeper: bool) -> void:
 	if spec.hair != "":
 		head.append(_mat("hair", {"map": _tex("hair_%s.png" % spec.hair), "tint": hair_tint}))
 	_part("Look%02d" % look, head)
+	face = skeleton.get_child(skeleton.get_child_count() - 1)
+	for key: String in face_now:
+		face_i[key] = face.find_blend_shape_by_name(key)
+		assert(face_i[key] >= 0, "the head has no expression called " + key)
 	_animate()
 	scale = Vector3.ONE * (1.0 + (absi(card.id) * 37 % 9 - 4) * 0.009)
 	KitPrint.make(self, kit_mat, card.name.get_slice(" ", card.name.get_slice_count(" ") - 1), card.number, kit.sponsor)
@@ -246,7 +256,24 @@ func _pick_action(f: Dictionary, speed: float) -> void:
 	elif want != action or not action_loop:
 		start(want, 0.0, true)
 
+## Blink, talk, and show how the match is going.
+func _express(dt: float) -> void:
+	blink_in -= dt
+	if blink_in < -0.13:
+		blink_in = randf_range(1.6, 5.5)
+	var t := Time.get_ticks_msec() * 0.001
+	var glad := action.begins_with("cheer")
+	var want := {"blink": 1.0 if blink_in < 0.0 else 0.0, "smile": 1.0 if glad else warmth, "worry": 0.9 if action == "sad" else 0.0,
+		"talk": 0.9 if glad else (absf(sin(t * 9.0) * sin(t * 5.3)) if talking else 0.0)}
+	for key: String in want:
+		var speed := 22.0 if key in ["blink", "talk"] else 4.0
+		var now := lerpf(face_now[key], want[key], 1.0 - exp(-dt * speed))
+		if absf(now - face_now[key]) > 0.001:
+			face_now[key] = now
+			face.set_blend_shape_value(face_i[key], now)
+
 func _advance(dt: float) -> void:
+	_express(dt)
 	var g := 0.0
 	for i in GAIT_AT.size() - 1:
 		g += clampf((shown_speed - GAIT_AT[i]) / (GAIT_AT[i + 1] - GAIT_AT[i]), 0.0, 1.0)
