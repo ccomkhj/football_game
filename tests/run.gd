@@ -1,6 +1,6 @@
 extends SceneTree
 ## Behaviour tests. godot --headless --path . -s tests/run.gd -- <group>
-## Groups: response, rules, club, human. tests/run.sh runs them all in parallel.
+## Groups: response, rules, club, story, human. tests/run.sh runs them all in parallel.
 var failed := 0
 
 func check(ok: bool, what: String) -> void:
@@ -178,6 +178,99 @@ func _club() -> void:
 			c.apply_result(_play(c, 1 if c.league.round_no % 3 else 3, 1))
 		c.finish_season(season % 3)
 	check(c.lineup.size() == 11 and c.league.season == 26, "the club can still field a team after 25 seasons, squad %d" % c.squad.size())
+
+func _story() -> void:
+	var looks := {}
+	var numbers := {}
+	for who in Cast.PLAYERS:
+		looks[who.look] = true
+		numbers[who.number] = true
+		check(who.arc.size() == 3 and Cast.TRAITS.has(who.trait), "%s has three chapters and a trait" % who.name)
+	check(looks.size() == 18 and numbers.size() == 18, "every founding player has their own face and number")
+	var card := PlayerCard.new()
+	for key in PlayerCard.ATTRS:
+		card.attrs[key] = 50.0
+	for who: Dictionary in Cast.PLAYERS + Cast.NEWCOMERS:
+		for c: Dictionary in who.arc:
+			Quests.text(c.quest)
+			Quests.amount(c.quest, SimPlayer.new().tally, 0, 0)
+			Quests.grant(card, c.reward)
+			for option: Array in c.get("choice", []):
+				Quests.grant(card, option[1])
+			if c.quest[0] == "save":
+				check(who.get("role", "GK") == "GK", "only keepers are asked for saves")
+	check(true, "every quest and reward can be read")
+
+	var c := Club.found("Test Town", "c8102e")
+	check(Plot.next(c).id == "keys", "the story opens with the keys")
+	c.see_beat("keys")
+	var before := c.fans
+	check(Plot.next(c).is_empty(), "the next beat waits for the next match")
+	var leo: PlayerCard = c.squad.filter(func(p: PlayerCard) -> bool: return p.story == "adeyemi")[0]
+	check(leo in c.visitors(), "Leo wants to talk at the start")
+	c.apply_result(_play(c, 3, 0))
+	check(leo.progress == 0.0, "a quest does not count before its scene is read")
+	c.see_chapter(leo.id)
+	var result := _play(c, 3, 0)
+	result.tallies[leo.id].goal = 1
+	c.apply_result(result)
+	check(leo.progress == 1.0 and leo.step == 0, "a quest adds up across matches")
+	check(JSON.stringify(Club.from_dict(JSON.parse_string(JSON.stringify(c.to_dict()))).to_dict()) == JSON.stringify(c.to_dict()), "story progress survives saving")
+	result = _play(c, 3, 0)
+	result.tallies[leo.id].goal = 1
+	var was: float = leo.attrs.shooting
+	var report := c.apply_result(result)
+	check(leo.step == 1 and report.quests.size() == 1 and leo.attrs.shooting >= was + 3.0, "finishing a quest gives its reward and opens the next chapter")
+	c.see_chapter(leo.id, 0)
+	for i in 2:
+		if not leo.told:
+			c.see_chapter(leo.id)
+		result = _play(c, 5, 0)
+		result.tallies[leo.id].goal = 5
+		c.apply_result(result)
+	check(leo.has("finisher") and Quests.finished(leo), "the last chapter unlocks the trait")
+	check(c.fans > before, "winning brings people back")
+
+	while not Plot.next(c).is_empty():
+		var b := Plot.next(c)
+		c.see_beat(b.id, 1 if b.has("choice") else -1)
+	c.cash = 0
+	check(not c.buy_part(), "the ground cannot be bought without money")
+	c.cash = 1000000
+	for i in 4:
+		check(c.buy_part(), "part %d of the ground can be bought" % (i + 1))
+	check(c.part_cost() == -1 and Plot.rent(c.parts_paid) == 0, "with every part bought the rent is over")
+	check(c.set_focus(leo.id, "pace") and c.focus.size() == 1, "a player can be given a training focus")
+	var speed: float = leo.attrs.pace
+	c.lineup = c.lineup.duplicate()
+	result = _play(c, 1, 0)
+	c.apply_result(result)
+	check(leo.attrs.pace > speed, "and gets better at it")
+	check(not c.set_focus(c.squad[0].id, "juggling"), "a focus must be a real attribute")
+
+	## A trait has to change matches, not only the menu.
+	var hits := [0, 0]
+	for plan in 2:
+		for i in 300:
+			var m := MatchSim.new(MakeTeam.even("H", 55), MakeTeam.even("A", 55, 100), i + 1)
+			m.phase = MatchSim.Phase.PLAY
+			for q in m.players:
+				if q.idx != 9:
+					q.pos = Vector2(-40 + q.slot, 30)
+			var s := m.players[9]
+			if plan == 1:
+				s.card.traits.append("finisher")
+			s.pos = Vector2(38, 0)
+			m.ball.pos = Vector3(38.7, 0.11, 0)
+			m.owner = s
+			m.last_touch = s
+			m.shoot(s, Vector3(52.5, 0.8, 2.9), 0.6, false)
+			for t in 60:
+				m.tick()
+				if m.phase != MatchSim.Phase.PLAY:
+					break
+			hits[plan] += m.score[0]
+	check(hits[1] > hits[0] + 15, "a cold finisher scores more from the same spot, %d against %d of 300" % [hits[1], hits[0]])
 
 ## A simple scripted person: runs at goal, passes under pressure, shoots when close, chases and tackles.
 func _person(m: MatchSim) -> void:

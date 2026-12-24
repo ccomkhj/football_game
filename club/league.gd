@@ -4,6 +4,7 @@ extends RefCounted
 const SIZE := 8
 const ROUNDS := 14
 const LOWEST := 5
+const RIVAL := "Kingsmere United"
 ## Average player level in divisions 1 to 5.
 const LEVEL := {1: 82.0, 2: 74.0, 3: 66.0, 4: 58.0, 5: 50.0}
 
@@ -27,6 +28,8 @@ static func start(season_no: int, div: int, club_name: String, shirt: String) ->
 		var spread := lerpf(-4.0, 4.5, (l.clubs.size() - 1) / float(SIZE - 2))
 		l.clubs.append(_entry(town + " " + Names.SUFFIX[rng.randi() % Names.SUFFIX.size()],
 			Names.KITS[rng.randi() % Names.KITS.size()], LEVEL[div] + spread))
+	if div == 1: ## Harlow Vane's club waits at the top, the strongest of them all.
+		l.clubs[SIZE - 1] = _entry(RIVAL, "20242c", LEVEL[1] + 5.5)
 	return l
 
 static func _entry(name: String, shirt: String, level: float) -> Dictionary:
@@ -45,6 +48,11 @@ func fixtures(r: int) -> Array:
 			pair.reverse()
 		out.append(pair)
 	return out
+
+static func kit_of(c: Dictionary) -> Kit:
+	var main := Color(c.shirt)
+	var kind := absi(hash(c.name)) % Kit.Pattern.size() as Kit.Pattern
+	return Kit.make(main, Color("f4f4f4") if main.get_luminance() < 0.45 else Color("1a2130"), kind, "")
 
 func my_fixture() -> Array:
 	for f: Array in fixtures(round_no):

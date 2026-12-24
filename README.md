@@ -1,34 +1,73 @@
 # Hometown
 
-A 3D football game where you play every match and build the club. Read [docs/DIRECTION.md](docs/DIRECTION.md) for what it is trying to be and why.
+**The mill closed. The bank closed. The football club is still here.**
+
+[![Watch the trailer](media/trailer.webp)](media/trailer.mp4)
+
+**[▶ Watch the trailer with sound](media/trailer.mp4)** (one minute, filmed in the game)
+
+Hometown is a 3D football game with a story. You take over a small-town club with one old stand and a bumpy pitch. You play every match yourself, and you get to know the eighteen people who play for you.
+
+If you want to see where this goes, **[star the repository](https://github.com/ccomkhj/football_game)**. It is how other people find it.
+
+| | |
+| --- | --- |
+| ![A shot flies past a diving keeper under floodlights](media/night.jpg) | ![A player asks you to help with a hard choice](media/story.jpg) |
+| ![A player's profile, with attributes, training and a quest](media/squad.jpg) | ![A match in the snow](media/snow.jpg) |
+
+## What is in it
+
+- **Eighteen players with a life.** A postman who is captain, a baker, a medical student, a teenager the scouts come for. Each has three chapters, choices and quests you finish on the pitch.
+- **Players who grow from what they do.** Passers become better passers. Finish someone's story and they unlock a trait that changes how they play.
+- **A town to save.** Harlow Vane owns the ground and wants flats. Climb five divisions and buy it back, part by part.
+- **A ground that grows around you.** From one stand to a two-tier arena, in sun, dusk, rain, snow and under lights.
+- **Fast, fair football.** Your command acts on the next simulation tick. Both teams follow the same rules, with no hidden help.
+- **Nothing to buy inside.** No card packs and no paid upgrades.
 
 ## Play
 
-Needs Godot 4.8.
+Needs [Godot 4.8](https://godotengine.org/download).
 
 ```
+git clone https://github.com/ccomkhj/football_game.git
+cd football_game
+godot --headless --path . --import
 godot --path .
 ```
 
-The match shows its keys on screen. A gamepad works too. Esc pauses.
+| | With the ball | Without it | Gamepad |
+| --- | --- | --- | --- |
+| Arrows | Run | Run | Left stick |
+| E | Sprint | Sprint | Right trigger |
+| C | Close control | Stay goal side | Left trigger |
+| S | Pass | Change player | A |
+| D | Shoot | Tackle | B |
+| A | Lob | Slide | X |
+| W | Through ball | | Y |
 
-## Layout
+Hold a pass or shot for more power. Esc pauses.
+
+## Work on it
+
+Read [docs/DIRECTION.md](docs/DIRECTION.md) for what the game is trying to be and why.
 
 | Folder | Job |
 | --- | --- |
 | `sim/` | One match, with no graphics. Same seed and commands, same match |
 | `club/` | Everything that lasts between matches |
+| `story/` | The people, their chapters and quests, and the main plot |
 | `view/` | Draws a match and reads input |
-| `ui/` | Club screens |
-| `tools/` | Reports and screenshots |
+| `ui/` | Club and story screens |
+| `assets/` | Models, movement, sound and type. [CREDITS.md](CREDITS.md) says where they come from |
+| `tools/` | Reports, screenshots, the trailer, releases |
 
 `sim/` never reads from `view/` or `ui/`. Keep it that way, because tests and future online play depend on it.
 
-## Check your changes
-
 ```
-tests/run.sh                 # behaviour tests
+tests/run.sh                 # behaviour tests, and two seasons through the real screens
 python3 tools/report.py 48   # computer matches against real football ranges
+tools/release.sh             # test, then build for macOS, Windows and Linux
+tools/trailer.sh <folder>    # film the trailer again
 ```
 
-Run the report after any change to `sim/`. `tools/shot_lab.gd`, `tools/season_report.gd` and `tools/shots.gd` cover shooting, club economy and screenshots. Each file starts with its command.
+Run the report after any change to `sim/`. The other tools start with a comment that shows their command.

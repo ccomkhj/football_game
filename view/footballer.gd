@@ -1,187 +1,271 @@
 class_name Footballer
 extends Node3D
-## A jointed player drawn from code. pose() sets the joints from what the simulation says.
-const SKIN: Array[Color] = [Color("f0c8a6"), Color("dba67e"), Color("b97d55"), Color("86543a"), Color("573625")]
-const HAIR: Array[Color] = [Color("17120f"), Color("33211a"), Color("5d3d25"), Color("a67a42"), Color("241a18")]
+## One footballer: a skinned human in club kit, moved by captured motion.
+## pose() turns what the simulation says into clips. It never decides anything about the match.
+const DATA := "res://assets/players/"
+const HAIR: Array[Color] = [Color("0d0a09"), Color("1f130d"), Color("3b2414"), Color("8a6234"), Color("6b2d14"), Color("8d8880")]
+const GAITS: Array[String] = ["walk", "jog", "run", "sprint"]
+## Match speed in m/s at which each gait is shown pure.
+const GAIT_AT: Array[float] = [1.4, 3.4, 5.8, 8.4]
 
-static var parts := {}
+static var info := {}
+static var meshes := {}
+static var library: AnimationLibrary
+static var rig: PackedScene
+static var shaders := {}
 
-var hips := Node3D.new()
-var chest := Node3D.new()
-var head := Node3D.new()
-var thigh: Array[Node3D] = []
-var shin: Array[Node3D] = []
-var arm: Array[Node3D] = []
-var fore: Array[Node3D] = []
-var stride := 0.0
+var skeleton: Skeleton3D
+var tree := AnimationTree.new()
+var action_node := AnimationNodeAnimation.new()
+var neck: LookAtModifier3D
+var kit_mat: ShaderMaterial
+var wetness: Array[ShaderMaterial] = []
 
-static func _build_parts() -> void:
-	parts = {
-		"torso": Mesher.loft([[-0.04, .135, .10], [0.06, .14, .10], [0.20, .15, .105], [0.34, .178, .115], [0.45, .19, .11], [0.51, .15, .09], [0.545, .065, .065]]),
-		"neck": Mesher.loft([[0.5, .055, .055], [0.62, .052, .055]], 10),
-		"head": Mesher.loft([[0.0, .035, .05, .02], [0.03, .068, .085, .012], [0.09, .084, .1], [0.15, .087, .104], [0.20, .078, .094], [0.24, .05, .06], [0.255, .012, .015]]),
-		"hair": Mesher.loft([[0.10, .088, .08, -.03], [0.16, .094, .108, -.01], [0.21, .087, .103, -.004], [0.25, .06, .072], [0.272, .015, .02]]),
-		"pelvis": Mesher.loft([[-0.13, .13, .10], [-0.04, .16, .115], [0.06, .142, .103]]),
-		"short": Mesher.loft([[-0.27, .102, .108], [-0.12, .10, .105], [0.03, .085, .09]], 12),
-		"thigh": Mesher.loft([[-0.44, .052, .056], [-0.30, .066, .072], [-0.05, .08, .085]], 12),
-		"shin": Mesher.loft([[-0.43, .037, .042], [-0.30, .046, .053, -.008], [-0.14, .056, .064, -.014], [0.02, .052, .055]], 12),
-		"boot": Mesher.loft([[0.0, .044, .125, .055], [0.035, .046, .118, .048], [0.075, .038, .06, .0]], 12),
-		"sleeve": Mesher.loft([[-0.19, .06, .062], [-0.08, .06, .062], [0.0, .054, .057], [0.045, .03, .035]], 10),
-		"upper": Mesher.loft([[-0.28, .036, .038], [-0.10, .045, .047]], 10),
-		"fore": Mesher.loft([[-0.30, .036, .024], [-0.25, .026, .026], [-0.08, .038, .038], [0.02, .037, .037]], 10),
-	}
+var action := ""
+var action_t := 0.0
+var action_len := 1.0
+var action_loop := false
+var action_w := 0.0
+var shown_speed := 0.0
+var lean := 0.0
+var last_facing := 0.0
+var last_state := SimPlayer.State.MOVE
+var last_state_t := 0.0
+var mood := 0 ## which celebration this player likes
 
-func dress(card: PlayerCard, shirt: Color, shorts: Color, keeper: bool) -> void:
-	if parts.is_empty():
-		_build_parts()
+static func _load() -> void:
+	info = JSON.parse_string(FileAccess.get_file_as_string(DATA + "footballer.json"))
+	rig = load(DATA + "footballer.glb")
+	var scene := rig.instantiate()
+	for n in scene.find_children("*", "MeshInstance3D", true, false):
+		meshes[String(n.name)] = [n.mesh, n.skin]
+	library = scene.find_children("*", "AnimationPlayer", true, false)[0].get_animation_library("")
+	scene.free()
+	for key: String in ["kit", "cloth", "skin", "hair", "boot"]:
+		shaders[key] = load("res://view/shaders/%s.gdshader" % key)
+
+static func looks() -> int:
+	if info.is_empty():
+		_load()
+	return info.looks.size()
+
+static func _mat(kind: String, params: Dictionary) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = shaders[kind]
+	for key: String in params:
+		m.set_shader_parameter(key, params[key])
+	return m
+
+static func _tex(file: String) -> Texture2D:
+	return load(DATA + file)
+
+func dress(card: PlayerCard, kit: Kit, keeper: bool) -> void:
+	if info.is_empty():
+		_load()
+	mood = absi(card.id * 7 + card.look) % 3
 	if keeper:
-		shirt = Color("d6e64a") if shirt.g < 0.6 else Color("d24fa0")
-		shorts = Color("23262e")
-	var cloth := Mesher.paint(shirt, 0.75)
-	var pants := Mesher.paint(shorts, 0.75)
-	var skin := Mesher.paint(SKIN[card.skin], 0.6)
-	var hair := Mesher.paint(HAIR[card.hair], 0.9)
-	var boots := Mesher.paint(Color.from_hsv(fmod(card.number * 0.27, 1.0), 0.75, 0.95), 0.4)
-	add_child(hips)
-	hips.position.y = 0.93
-	Mesher.add(hips, parts.pelvis, pants)
-	hips.add_child(chest)
-	chest.position.y = 0.03
-	Mesher.add(chest, parts.torso, cloth)
-	Mesher.add(chest, parts.neck, skin)
-	chest.add_child(head)
-	head.position.y = 0.59
-	Mesher.add(head, parts.head, skin)
-	Mesher.add(head, parts.hair, hair)
-	for side: float in [-1.0, 1.0]:
-		var t := _joint(hips, Vector3(side * 0.088, -0.04, 0))
-		Mesher.add(t, parts.thigh, skin)
-		Mesher.add(t, parts.short, pants)
-		var s := _joint(t, Vector3(0, -0.44, 0))
-		Mesher.add(s, parts.shin, cloth)
-		Mesher.add(s, parts.boot, boots, Vector3(0, -0.47, 0))
-		thigh.append(t)
-		shin.append(s)
-		var a := _joint(chest, Vector3(side * 0.205, 0.455, 0))
-		Mesher.add(a, parts.sleeve, cloth)
-		Mesher.add(a, parts.upper, cloth if keeper else skin)
-		var f := _joint(a, Vector3(0, -0.27, 0))
-		Mesher.add(f, parts.fore, skin)
-		arm.append(a)
-		fore.append(f)
-	var num := Label3D.new()
-	num.text = str(card.number)
-	num.font = UiKit.font(800)
-	num.font_size = 96
-	num.pixel_size = 0.0026
-	num.outline_size = 0
-	num.modulate = Color("14181c") if shirt.get_luminance() > 0.5 else Color.WHITE
-	num.position = Vector3(0, 0.33, -0.128)
-	num.rotation.y = PI
-	num.double_sided = false
-	num.shaded = true
-	chest.add_child(num)
-	scale = Vector3.ONE * (1.0 + (card.id * 37 % 9 - 4) * 0.008)
+		kit = kit.for_keeper()
+	skeleton = Skeleton3D.new()
+	add_child(skeleton)
+	_copy_bones()
+	var look := card.look % looks()
+	var t: Array = info.tones[look]
+	var tone := Color(t[0], t[1], t[2])
+	kit_mat = _mat("kit", {"base": kit.shirt, "second": kit.second, "pattern": kit.pattern, "ink": kit.ink(),
+		"folds": _tex("cloth_normal.png"), "ao_map": _tex("cloth_ao.jpg")})
+	_part("Shirt", [kit_mat])
+	_part("Shorts", [_mat("cloth", {"base": kit.shorts, "trim": kit.shirt, "kind": 0})])
+	_part("Socks", [_mat("cloth", {"base": kit.socks, "trim": kit.second if kit.second != kit.socks else kit.shorts, "kind": 1})])
+	_part("Boots", [_mat("boot", {"map": _tex("boots.jpg"), "tint": Color.from_hsv(fmod(card.number * 0.27, 1.0), 0.8, 0.9) if card.number % 3 else Color(0.06, 0.06, 0.07)})])
+	_part("Limbs", [_mat("skin", {"map": _tex("limbs.jpg"), "limbs": true, "tone": tone, "gloves": keeper, "sleeve": kit.shirt, "glove": kit.second})])
+	var hair_tint := HAIR[card.hair % HAIR.size()]
+	var spec: Dictionary = info.looks[look]
+	var head: Array[Material] = [_mat("skin", {"map": _tex("head_%02d.jpg" % look)}), Mesher.eye_material(),
+		_mat("hair", {"map": _tex("brow%03d.png" % int(spec.brow)), "tint": hair_tint * 0.6, "cut": 0.3})]
+	if spec.hair != "":
+		head.append(_mat("hair", {"map": _tex("hair_%s.png" % spec.hair), "tint": hair_tint}))
+	_part("Look%02d" % look, head)
+	_animate()
+	scale = Vector3.ONE * (1.0 + (absi(card.id) * 37 % 9 - 4) * 0.009)
+	KitPrint.make(self, kit_mat, card.name.get_slice(" ", card.name.get_slice_count(" ") - 1), card.number, kit.sponsor)
 
-func _joint(parent: Node3D, at: Vector3) -> Node3D:
-	var j := Node3D.new()
-	j.position = at
-	parent.add_child(j)
-	return j
+func _copy_bones() -> void:
+	var source: Skeleton3D = rig.instantiate().find_children("*", "Skeleton3D", true, false)[0]
+	for i in source.get_bone_count():
+		skeleton.add_bone(source.get_bone_name(i))
+	for i in source.get_bone_count():
+		skeleton.set_bone_parent(i, source.get_bone_parent(i))
+		skeleton.set_bone_rest(i, source.get_bone_rest(i))
+	skeleton.reset_bone_poses()
+	skeleton.name = source.name
+	source.owner = null
+	var top: Node = source
+	while top.get_parent() != null:
+		top = top.get_parent()
+	top.free()
 
-## f holds: pos, facing, speed, state, state_t, state_dir, holding, happy.
+func _part(key: String, mats: Array) -> void:
+	assert(meshes.has(key), "no mesh called " + key)
+	var m := MeshInstance3D.new()
+	m.mesh = meshes[key][0]
+	m.skin = meshes[key][1]
+	skeleton.add_child(m)
+	m.skeleton = NodePath("..")
+	for i in mats.size():
+		m.set_surface_override_material(i, mats[i])
+		if mats[i] is ShaderMaterial and mats[i].shader != shaders.hair and mats[i].shader != shaders.boot:
+			wetness.append(mats[i])
+
+func set_wet(amount: float) -> void:
+	for m in wetness:
+		m.set_shader_parameter("wet", amount)
+
+func _animate() -> void:
+	var player := AnimationPlayer.new()
+	add_child(player)
+	player.add_animation_library("", library)
+	player.root_node = NodePath("..")
+	var graph := AnimationNodeBlendTree.new()
+	var gait := AnimationNodeBlendSpace1D.new()
+	gait.min_space = 0.0
+	gait.max_space = GAITS.size() - 1.0
+	gait.sync = true
+	for i in GAITS.size():
+		gait.add_blend_point(_clip(GAITS[i]), i, -1, GAITS[i])
+	graph.add_node("gait", gait)
+	graph.add_node("pace", AnimationNodeTimeScale.new())
+	graph.add_node("idle", _clip("idle"))
+	graph.add_node("move", AnimationNodeBlend2.new())
+	graph.add_node("act", action_node)
+	graph.add_node("seek", AnimationNodeTimeSeek.new())
+	graph.add_node("out", AnimationNodeBlend2.new())
+	action_node.animation = "idle"
+	graph.connect_node("pace", 0, "gait")
+	graph.connect_node("move", 0, "idle")
+	graph.connect_node("move", 1, "pace")
+	graph.connect_node("seek", 0, "act")
+	graph.connect_node("out", 0, "move")
+	graph.connect_node("out", 1, "seek")
+	graph.connect_node("output", 0, "out")
+	tree.tree_root = graph
+	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	tree.anim_player = NodePath("../" + player.name)
+	add_child(tree)
+	tree.root_node = NodePath("..")
+	tree.active = true
+	tree.advance(randf() * 3.0)
+
+func _clip(key: String) -> AnimationNodeAnimation:
+	var n := AnimationNodeAnimation.new()
+	n.animation = key
+	return n
+
+## Turn the head towards something, within what a neck can do.
+func watch(target: Node3D) -> void:
+	neck = LookAtModifier3D.new()
+	skeleton.add_child(neck)
+	neck.bone_name = "head"
+	neck.forward_axis = SkeletonModifier3D.BONE_AXIS_PLUS_Z
+	neck.primary_rotation_axis = Vector3.AXIS_Y
+	neck.use_secondary_rotation = true
+	neck.use_angle_limitation = true
+	neck.symmetry_limitation = true
+	neck.primary_limit_angle = deg_to_rad(120.0)
+	neck.secondary_limit_angle = deg_to_rad(50.0)
+	neck.duration = 0.25
+	neck.target_node = neck.get_path_to(target)
+	neck.influence = 0.75
+
+func start(key: String, at := 0.0, loop := false) -> void:
+	action = key
+	action_t = at
+	action_len = info.clips[key].seconds
+	action_loop = loop
+	action_node.animation = key
+
+func stop() -> void:
+	action = ""
+
+## f holds: pos, facing, speed, state, state_t, state_dir, holding, mood ("happy", "sad", "ready", "throw" or ""), shot.
 func pose(f: Dictionary, dt: float) -> void:
 	position = Vector3(f.pos.x, 0, f.pos.y)
 	rotation.y = PI / 2.0 - f.facing
 	var speed: float = f.speed
-	stride = fposmod(stride + dt * TAU * speed / (1.55 + speed * 0.26), TAU)
-	var run := clampf(speed / 7.5, 0.0, 1.15)
-	var hip_y := 0.93
-	var tilt := Vector3(run * 0.24, 0, 0)
-	var body := Vector3.ZERO
-	var th := [0.0, 0.0]
-	var kn := [0.0, 0.0]
-	var ar := [Vector3(0, 0, -0.12), Vector3(0, 0, 0.12)]
-	var fo := [-0.25, -0.25]
-	for i in 2:
-		var ph := stride + PI * i
-		th[i] = -sin(ph) * run * 0.92 - run * 0.16 - 0.03
-		kn[i] = 0.06 + run * (0.28 + 1.45 * maxf(0.0, cos(ph)))
-		ar[i].x = sin(ph) * run * 0.95
-		fo[i] = -0.25 - run * 1.25
-	hip_y += absf(cos(stride)) * 0.055 * run - 0.045 * run
-	var quick := 14.0
-	match f.state:
-		SimPlayer.State.KICK:
-			quick = 34.0
-			if f.state_dir.length() > 0.0:
-				hip_y += sin(clampf(f.state_t / 0.3, 0.0, 1.0) * PI) * 0.45
-				tilt.x = 0.45
-				kn = [0.7, 0.5]
-				ar[0].z = -0.9
-				ar[1].z = 0.9
-			else:
-				var k := 1.0 - clampf(f.state_t / 0.22, 0.0, 1.0)
-				th[1] = lerpf(-0.35, -1.35, sin(k * PI * 0.8))
-				kn[1] = lerpf(0.7, 0.05, minf(1.0, k * 2.5))
-				th[0] = 0.18
-				kn[0] = 0.22
-				tilt.x = -0.12
-				ar[0] = Vector3(-0.8, 0, -0.75)
-				ar[1] = Vector3(0.7, 0, 0.45)
-		SimPlayer.State.TACKLE:
-			quick = 26.0
-			th = [0.45, -0.95]
-			kn = [0.75, 0.15]
-			hip_y = 0.80
-			tilt.x = 0.15
-			ar[0].z = -0.7
-			ar[1].z = 0.7
-		SimPlayer.State.SLIDE:
-			quick = 20.0
-			hip_y = 0.24
-			body.x = -1.0
-			th = [-0.75, -0.55]
-			kn = [1.5, 0.05]
-			ar[0] = Vector3(0.9, 0, -0.9)
-			ar[1] = Vector3(0.3, 0, 1.1)
-		SimPlayer.State.DOWN:
-			quick = 11.0
-			var low := clampf(f.state_t / 0.35, 0.0, 1.0)
-			hip_y = lerpf(0.9, 0.42, low)
-			th = [-1.35 * low, -0.4 * low]
-			kn = [1.8 * low, 1.7 * low]
-			tilt.x = 0.5 * low
-			ar[0].x = -0.6 * low
-			ar[1].x = -0.6 * low
-		SimPlayer.State.DIVE:
-			quick = 24.0
-			var side := signf(f.state_dir.y * cos(f.facing))
-			body.z = side * -1.25 * (1.0 if f.state_t < 0.42 else 0.5)
-			body.z *= -1.0
-			hip_y = 0.55 + sin(clampf(f.state_t / 0.5, 0.0, 1.0) * PI) * 0.45
-			ar[0] = Vector3(-2.9, 0, -0.2)
-			ar[1] = Vector3(-2.9, 0, 0.2)
-			fo = [-0.1, -0.1]
-			th = [-0.2, 0.2]
-			kn = [0.5, 0.2]
+	shown_speed = lerpf(shown_speed, speed, 1.0 - exp(-dt * 14.0))
+	_pick_action(f, speed)
+	var turn := wrapf(f.facing - last_facing, -PI, PI) / maxf(dt, 0.001)
+	last_facing = f.facing
+	lean = lerpf(lean, clampf(turn * shown_speed * 0.012, -0.3, 0.3), 1.0 - exp(-dt * 7.0))
+	skeleton.rotation.z = lean
+	_advance(dt)
+
+func _pick_action(f: Dictionary, speed: float) -> void:
+	var state: SimPlayer.State = f.state
+	var fresh: bool = state != last_state or f.state_t > last_state_t + 0.05
+	last_state = state
+	last_state_t = f.state_t
+	if fresh:
+		match state:
+			SimPlayer.State.KICK:
+				if f.state_dir.length() > 0.0:
+					start("jump", 0.55)
+				elif f.mood == "throw":
+					start("throw", 0.08)
+				else:
+					var key := "shoot" if f.shot else "pass"
+					start(key, info.clips[key].hit - 0.05)
+				action_w = maxf(action_w, 0.55)
+			SimPlayer.State.TACKLE: start("tackle")
+			SimPlayer.State.SLIDE: start("slide")
+			SimPlayer.State.DOWN:
+				if action not in ["dive_l", "dive_r"]:
+					start("down", 0.35 if f.state_t < 0.42 else 0.0)
+			SimPlayer.State.DIVE:
+				## Which side of the body the dive goes to: the left hand is at +X in body space.
+				start("dive_l" if f.state_dir.dot(Vector2.from_angle(f.facing - PI / 2.0)) > 0.0 else "dive_r", 0.06)
+	if state != SimPlayer.State.MOVE:
+		return
+	var busy := action != "" and not action_loop and action_t < action_len
+	if busy and action in ["shoot", "pass", "throw"] and action_t > 0.42 and speed > 3.5:
+		busy = false
+	if busy and not (f.mood == "happy" and action in ["shoot", "pass"]):
+		return
+	var want := ""
 	if f.holding:
-		ar[0] = Vector3(-0.85, 0, 0.25)
-		ar[1] = Vector3(-0.85, 0, -0.25)
-		fo = [-0.9, -0.9]
-	if f.happy and speed < 5.0:
-		hip_y += absf(sin(stride * 0.5 + position.x + Time.get_ticks_msec() * 0.008)) * 0.22
-		ar[0] = Vector3(-2.7, 0, -0.35)
-		ar[1] = Vector3(-2.7, 0, 0.35)
-		fo = [-0.2, -0.2]
-	var w := 1.0 - exp(-quick * dt)
-	var gait := w if f.state != SimPlayer.State.MOVE else 1.0 - exp(-30.0 * dt)
-	hips.position.y = lerpf(hips.position.y, hip_y, w)
-	hips.rotation = hips.rotation.lerp(body, w)
-	chest.rotation = chest.rotation.lerp(tilt + Vector3(0, sin(stride) * run * 0.16, 0), w)
-	head.rotation.x = lerpf(head.rotation.x, -tilt.x * 0.7, w)
-	for i in 2:
-		thigh[i].rotation.x = lerpf(thigh[i].rotation.x, th[i], gait)
-		shin[i].rotation.x = lerpf(shin[i].rotation.x, kn[i], gait)
-		arm[i].rotation = arm[i].rotation.lerp(ar[i], gait)
-		fore[i].rotation.x = lerpf(fore[i].rotation.x, fo[i], gait)
+		want = "hold"
+	elif f.mood == "throw":
+		want = "throw_ready"
+	elif f.mood == "happy":
+		want = "cheer_run" if speed > 2.0 else ["cheer_jump", "cheer_arms", "cheer_jump"][mood]
+	elif f.mood == "sad" and speed < 1.5:
+		want = "sad"
+	elif f.mood == "ready" and speed < 1.2:
+		want = "ready"
+	if want == "":
+		stop()
+	elif want != action or not action_loop:
+		start(want, 0.0, true)
+
+func _advance(dt: float) -> void:
+	var g := 0.0
+	for i in GAIT_AT.size() - 1:
+		g += clampf((shown_speed - GAIT_AT[i]) / (GAIT_AT[i + 1] - GAIT_AT[i]), 0.0, 1.0)
+	var low := GAITS[int(g)]
+	var high := GAITS[mini(int(g) + 1, GAITS.size() - 1)]
+	var natural := lerpf(info.clips[low].speed, info.clips[high].speed, fmod(g, 1.0))
+	tree["parameters/gait/blend_position"] = g
+	tree["parameters/pace/scale"] = maxf(shown_speed, 0.6) / natural
+	tree["parameters/move/blend_amount"] = smoothstep(0.15, 1.1, shown_speed)
+	var on := action != ""
+	action_w = move_toward(action_w, 1.0 if on else 0.0, dt * (9.0 if on else 5.0))
+	tree["parameters/out/blend_amount"] = action_w * action_w * (3.0 - 2.0 * action_w)
+	if on:
+		action_t += dt
+		if action == "cheer_run":
+			action_t += dt * (maxf(shown_speed, 2.0) / info.clips.cheer_run.speed - 1.0)
+		if action_loop:
+			action_t = fposmod(action_t, action_len)
+		tree["parameters/seek/seek_request"] = minf(action_t, action_len)
+	tree.advance(dt)
+	if neck != null:
+		neck.influence = 0.0 if action in ["slide", "down", "dive_l", "dive_r", "sad"] else 0.75

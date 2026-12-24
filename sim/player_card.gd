@@ -10,9 +10,18 @@ var number := 1
 var role := "MF" ## GK, DF, MF or FW
 var attrs := {}
 var potential := 60
-var skin := 0
+var look := 0 ## which face, 0 to 19
 var hair := 0
 var homegrown := false
+var traits: Array[String] = [] ## see Cast.TRAITS
+var story := "" ## whose chapters this player has: a key in Cast, or "new:<index>"
+var step := 0 ## chapters finished
+var told := false ## the current chapter's scene has been read
+var progress := 0.0 ## towards the current quest
+var record := {"games": 0, "goals": 0, "assists": 0}
+
+func has(key: String) -> bool:
+	return key in traits
 
 ## Which attributes define how good a player is in each role.
 const WEIGHTS := {
@@ -30,12 +39,17 @@ func overall() -> int:
 
 func to_dict() -> Dictionary:
 	return {"id": id, "name": name, "age": age, "number": number, "role": role, "attrs": attrs.duplicate(),
-		"potential": potential, "skin": skin, "hair": hair, "homegrown": homegrown}
+		"potential": potential, "look": look, "hair": hair, "homegrown": homegrown,
+		"traits": traits.duplicate(), "story": story, "step": step, "told": told, "progress": progress, "record": record.duplicate()}
 
 static func from_dict(d: Dictionary) -> PlayerCard:
 	var c := PlayerCard.new()
 	c.id = int(d.id); c.name = d.name; c.age = int(d.age); c.number = int(d.number); c.role = d.role
-	c.potential = int(d.potential); c.skin = int(d.skin); c.hair = int(d.hair); c.homegrown = d.homegrown
+	c.potential = int(d.potential); c.look = int(d.look); c.hair = int(d.hair); c.homegrown = d.homegrown
+	c.traits.assign(d.traits)
+	c.story = d.story; c.step = int(d.step); c.told = d.told; c.progress = float(d.progress)
+	for key: String in c.record:
+		c.record[key] = int(d.record[key])
 	for key in ATTRS:
 		c.attrs[key] = float(d.attrs[key])
 	return c
