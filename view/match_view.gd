@@ -5,6 +5,8 @@ signal finished(sim: MatchSim)
 
 const REPLAY_TICKS := 330
 const REPLAY_SPEED := 0.6
+const GOOSE_EVERY := [40.0, 95.0] ## seconds between two opinions of the goose
+const GOOSE_LATE := 2.5 ## and how long after a real offside it notices
 
 var sim: MatchSim
 var side := 0
@@ -28,6 +30,7 @@ var radio: Radio ## null when nobody is on the roof
 var live_board := false ## the scoreboard follows this match
 var shown_board := []
 var old_ball := false
+var honk_in := 30.0
 
 func setup(match_sim: MatchSim, my_side: int, levels: Dictionary, fill: float, look := {}) -> void:
 	sim = match_sim
@@ -109,6 +112,14 @@ func _say(moment: String, more := {}) -> void:
 func _town(dt: float) -> void:
 	if stadium.linesman != null:
 		stadium.linesman.follow(sim.ball.pos.x, dt)
+		if sim.phase == MatchSim.Phase.PLAY:
+			honk_in -= dt
+		if honk_in <= 0.0:
+			honk_in = randf_range(GOOSE_EVERY[0], GOOSE_EVERY[1])
+			stadium.linesman.honk()
+			sfx.hit("honk", 0.7)
+			if radio != null and radio.since > 6.0:
+				_say("goose")
 	if live_board:
 		var now := [sim.score[0], sim.score[1], mini(int(sim.clock), 90)]
 		if now != shown_board:
@@ -141,9 +152,7 @@ func _react() -> void:
 				hud.say(e.text)
 				if e.text == "Offside":
 					_say("offside")
-					if stadium.linesman != null:
-						stadium.linesman.honk()
-						sfx.hit("honk", 0.7)
+					honk_in = GOOSE_LATE
 				elif e.text.begins_with("Yellow"):
 					_say("yellow")
 			"whistle_long":

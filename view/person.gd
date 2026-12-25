@@ -37,9 +37,10 @@ static func from_look(who: String, club_color: Color) -> Person:
 ## A player. With a coat colour they are in their own clothes instead of the kit.
 static func from_card(card: PlayerCard, shirt: Color, shorts: Color, coat := Color.TRANSPARENT) -> Person:
 	var p := Person.new()
-	p.dress(card, shirt, shorts, false)
+	var trousers := Color("2f3440")
+	p.dress(card, coat if coat.a > 0.0 else shirt, trousers if coat.a > 0.0 else shorts, false)
 	if coat.a > 0.0:
-		p._recolour(coat, HAIR[card.hair], Color("2f3440"))
+		p._recolour(coat, HAIR[card.hair], trousers)
 		p._ball(p.chest, Vector3(0, 0.50, 0.058), Vector3(0.056, 0.062, 0.045), Mesher.paint(shirt, 0.8))
 	p._face(HAIR[card.hair], card.age >= 32)
 	return p

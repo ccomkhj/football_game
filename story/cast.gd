@@ -2,11 +2,11 @@ class_name Cast
 ## Everybody who speaks. `captain` and `kid` are players from your own squad, so their names change from club to club.
 const PEOPLE := {
 	"wim": {"name": "Wim Tarrant", "job": "Groundsman",
-		"about": "Seventy-one. Has cut this grass every Friday since before you were born, including the years nobody played on it. Talks about grass when he means people."},
+		"about": "Past seventy. Has cut this grass every Friday since before you were born, including the years nobody played on it. Talks about grass when he means people."},
 	"comfort": {"name": "Comfort Osei", "job": "Treasurer, launderette owner",
 		"about": "Washes the kit and keeps the books. Never throws away a receipt. Her father was treasurer on the night the lights went out."},
 	"juno": {"name": "Juno Baek", "job": "Roof Radio",
-		"about": "Seventeen. Broadcasts from the launderette roof with a coat-hanger aerial. Has never met a closed door she didn't take as an invitation."},
+		"about": "Was seventeen when you opened the gate. Broadcasts from the launderette roof with a coat-hanger aerial. Has never met a closed door she didn't take as an invitation."},
 	"tove": {"name": "Tove Lind", "job": "The Eleven, drum",
 		"about": "Leads eleven supporters who sing like eleven hundred. Her mother wrote their song. It has no last line."},
 	"captain": {"name": "", "job": "Your captain",

@@ -3,7 +3,7 @@ class_name Act2
 const TITLE := "Paid in Full"
 const SCENES := [
 {"id": "two_buses", "name": "Two Buses", "set": "touch", "cast": ["kid"], "round": 1, "text": """
-{kid_full} is the first name in the new academy register. It's also the only name in it.
+The academy has a register now. {kid_full} is the first name in it. Comfort has left room for another two hundred.
 It's seven in the morning. Training is at ten. There's somebody kicking a ball against the wall, left foot, over and over, saying sorry to the wall when it goes wrong.
 kid: Am I late?
 kid: It's two buses. I get off the second one early and run the rest. You save forty cents.
@@ -24,7 +24,7 @@ Over by the far goal, {captain} has started picking up training cones. There wer
 The launderette shutter is down at nine in the morning. It hasn't been down at nine in the morning for thirty years.
 Somebody has painted two words across it, a metre high. STILL OWING.
 comfort: They've spelled it right. That's something.
-comfort: I did wonder how long we'd have. You start winning, and people start to care again. And when this town cares about its football club, it remembers who to be angry with.
+comfort: I did wonder how long we'd have. Nobody minded me while there wasn't a club. You would go and get promoted.
 ? Fetch two brushes and a bucket.
 	@ flag shutter scrubbed
 	@ trust comfort 2
@@ -54,12 +54,13 @@ comfort: Every Sunday, after church. He'd clear the table, get this out, and che
 comfort: People think he was trying to prove he was right. He wasn't. He was looking for the mistake.
 comfort: He wanted to find it. If he'd made it, you see, then he could say sorry, and it would be over.
 @ fact ledger
-? Did he ever find one?
-	comfort: One. He'd paid the window cleaner twice.
-	comfort: The window cleaner had died by then. So he went round and apologised to the son.
+comfort: He did find one. He'd paid the window cleaner twice. The man had died by then, so he went round and apologised to the son.
+? But it wasn't the one he was looking for.
+	comfort: No. It was four euros.
 ? When did he stop?
-	comfort: Four years ago, in March. He was on page sixty.
+	comfort: The March he died. He was on page sixty.
 She lines the ledger up with the edge of the machine.
+comfort: I do the Sundays now. I haven't found it either.
 comfort: He paid that bill. I know he did. But there's no receipt in here, and my father without a receipt is like that goose without an opinion. It doesn't happen.
 Machine six gets to the end of its cycle, shudders, and is quiet.
 comfort: So either I didn't know him, or I haven't looked everywhere. I've been putting off finding out which.
@@ -109,7 +110,6 @@ if receipt=gate
 else
 	gus: I've seen it. She came in with the coat on. In the middle of the quiz.
 gus: All right. So he paid.
-He wipes a piece of the bar that he's already wiped.
 gus: I'm not saying anything. I'm only saying. If the bill was paid, then the lights didn't get cut off.
 gus: So they got turned off.
 ? By who?
@@ -121,7 +121,7 @@ gus: So who had a key?
 He opens his mouth to answer himself. You watch him get there, and not like it, and shut it again.
 @ trust town 1
 gus: I've got to see to the barrel.
-He hasn't said he was wrong about Ebenezer Osei. You've noticed. So, you think, has he.
+On your way out he gives you two bags of crisps, and won't take any money for them.
 """},
 
 {"id": "bugle", "name": "Regulation 31", "set": "registry", "cast": ["pell"], "round": 10, "text": """
@@ -146,7 +146,7 @@ kid: Fifty-one. Fifty-two. Fifty-three.
 {kid} puts out a hand, and there's the post.
 kid: I wanted to know what it was like for them. When it went dark.
 kid: It's all right, actually. If you go slowly. If you know where everything is.
-kid: {captain} showed me how. You don't rush, and you count out loud, so the dark knows you're coming.
+kid: {captain} showed me how. You don't rush, and you count out loud, so nobody walks into you.
 ? Where did {captain} learn that?
 	kid: Here, I think.
 	kid: I asked which night, and I got told to do ten laps.
@@ -156,17 +156,17 @@ kid: {captain} showed me how. You don't rush, and you count out loud, so the dar
 """},
 
 {"id": "paid", "name": "Row C", "set": "stand", "cast": ["comfort"], "round": 14, "moment": "summer", "if": "up", "text": """
-Promoted again. An hour after the whistle there's one person left in the stand. Row C. She's brought a cushion.
-comfort: I've never sat down at a match. Did you know that? I always stood at the back, by the way out. In case.
+Promoted again. Half the town came to Tallow Lane to hear it on the radio. An hour after the whistle there's one person left in the stand. Row C. She's brought a cushion.
+comfort: I've never sat down in here. Did you know that? I always stand at the back, by the way out. In case.
 comfort: People kept nodding at me. It's exhausting.
 comfort: A woman I've never met gave me a boiled sweet and said, \"He was always very civil, your father.\" {Years} years she's been carrying that about.
 ? What did you say to her?
 	comfort: I said thank you. Then I went behind the tea hut for a while to look at the wiring.
 ? He'd have liked today.
-	comfort: He'd have liked the gate receipts.
+	comfort: He'd have liked the goal difference.
 	comfort: ...He'd have liked today.
 She gets up, and brushes off the cushion, and folds it into a square.
-comfort: I'm not finished, you know. I know who didn't do it. Now I'd like to know who did.
+comfort: I'm not finished, you know. That's one name crossed off. I've never left a list like that.
 Down on the pitch, Wim has stopped the mower. He stands there with his hand on it.
 Then he starts it up again, and turns it round, and does a piece he's already done.
 """},

@@ -8,12 +8,13 @@ He tries the gate. It doesn't move. He doesn't swear at it. He puts his shoulder
 holt: It always did that.
 holt: Casimir Holt. I'm the chairman of Kingsmere. The last time I came through here I was the captain, and I had better knees.
 He takes a flat blue box out of his coat and opens it on the gatepost. There's a medal in it. CHAMPIONS. The velvet hasn't got a mark on it.
-holt: The League telephoned me on the Tuesday. Would we care to come back and finish, or would we take it as it stood?
-holt: I was twenty-six. I had a bad ankle, and we'd been hanging on for our lives for half an hour. I said we'd take it as it stood.
+holt: The League telephoned on the Tuesday. Nobody at this end was answering. Would we care to wait, or would we take the title? Our chairman asked his captain.
+holt: I was twenty-six. I had a bad ankle, and I'd been chasing your lot round this pitch for seventy-one minutes. I said we'd take it.
 ? So you got the medal.
-	holt: I got a medal. {Years} years, and when my children ask me what it's for, I say it's for football.
+	holt: I got a medal.
 ? Why have you come now?
-	holt: I read about your groundsman. I thought, there's another one who couldn't put it down.
+	holt: I read about your groundsman. I've had myself driven here three times since. This is the first time I've got out.
+holt: {Years} years. When my children ask me what it's for, I say it's for football.
 holt: I've spoken to my board. I can sign it over to you. The title. There's a form. It would be yours by lunchtime.
 ? We don't want it given. We want it played.
 	@ flag answer played
@@ -43,7 +44,7 @@ captain: I was {captain_then}. I was behind this goal. This one here.
 if flight
 	captain: I saw him hit it. It was coming right at me, and it was still going up. And then there wasn't anything.
 else
-	captain: They were coming right at me, all of them, with the ball somewhere in the middle. And then there wasn't anything.
+	captain: They were coming right at me, all of them, and somebody swung a leg at it. And then there wasn't anything.
 captain: And nobody moved. And I thought, my job's the ball. That's my whole job. So I went to get it.
 captain: I walked out from the boards with my hands in front of me, and I counted, and there was the post. And I felt along the net. And there it was. On the ground, in the back of the net.
 The bag is open. The ball inside it is brown and cracked, and somebody has kept it pumped up for {years} years.
@@ -61,8 +62,8 @@ captain: I've scored that goal ten thousand times, boss. I've missed it about te
 ? Does Wim know?
 	captain: He's never said. He asked me once if I wanted a lend of a pump.
 	captain: He didn't ask what for.
-	captain: I'll bring it. On the night. It's the match ball, isn't it? It's the only one it can be.
-{captain} does the bag up, carefully, the way you'd do up a small child's coat. For a moment there isn't a day between them, the captain and the ball boy.
+	captain: I'll bring it. On the night. I've got my own pump now.
+{captain} does the bag up, and gets as far as the corner flag, and comes back to check it's done up.
 """},
 
 {"id": "marble", "name": "Their Firsts", "set": "touch", "cast": ["captain", "kid"], "moment": "kickoff", "if": "kingsmere_next", "text": """
@@ -73,21 +74,21 @@ if sold_kid
 	? You've grown.
 		kid: There's a person whose job is food as well.
 	? You're going to be awful to us, aren't you?
-		kid: I'm going to try and score, yeah.
+		kid: I'm going to try, yeah.
 		kid: Is that all right?
 		you: I'd be offended if you didn't.
 	kid: Is it still late, the second bus?
 else
 	kid: Nine pitches. And they still had to come here.
-	{kid} looks up at the stand, and then all the way round it, slowly, as if counting the seats.
-	kid: It's full, boss.
-	kid: It's actually full.
+	{kid} looks up at the stand, and then all the way round it.
+	kid: I used to do this bit on the second bus, boss.
+	kid: I'd got the weather wrong.
 captain: This one's ninety minutes and three points. That's all it is. The other one's for later.
 captain: Come on. That's the shirt.
 """},
 
 {"id": "lamps", "name": "Forty-eight Lamps", "set": "touch", "cast": ["comfort", "gus", "wim"], "round": 8, "text": """
-The electrician reads out the list as if it were a will. Forty-eight lamps. All new cable. Switchgear. \"And you've got birds in two of them.\"
+The electrician reads out the list as if it were a will. Forty-eight lamps. All new cable. \"Nothing wrong with the old switch. And you've got birds in two of them.\"
 comfort: Twenty-six thousand euros. I've done it three ways and it's twenty-six thousand euros.
 gus: Put me down for a lamp.
 gus: What? The pub does all right. Put me down for one. In my dad's name.
@@ -99,7 +100,7 @@ And that leaves one thing. On the night, somebody has to put the lights on.
 ? Wim. It should be Wim.
 	@ flag switch wim
 	@ trust wim 1
-	wim: I've not touched it. Not since. I've painted round it.
+	wim: I kept the switch. I've not touched it. Not since. I've painted round it.
 	wim: What if it sticks?
 	comfort: Then you push, and you lift.
 ? Comfort. For her father.
@@ -139,7 +140,10 @@ tove: Say it again.
 \"{line}\"
 tove: Oh, that's good. Oh, they're going to break something with that.
 You both turn round and look at the stand.
-tove: It's all right. Wim's been up there. He jumped on every single row. He did it on Tuesday, when he thought nobody was looking.
+if stadium>=2
+	tove: It's all right. Wim's been up there. He jumped on every single row. He did it on Tuesday, when he thought nobody was looking.
+else
+	tove: Wim says we can jump one row at a time. He's made a list.
 """},
 
 {"id": "plates", "name": "Behind the Number One", "set": "board", "cast": ["comfort", "juno"], "round": 12, "text": """
@@ -164,7 +168,8 @@ comfort: All those Sundays. And the one man who saw him do it was four streets a
 	comfort: But I'll take it. Thank you. I'll take it on my father's behalf.
 ? He hoped somebody would read it out.
 	comfort: He hoped somebody would do it for him. Again.
-	comfort: I'll read it. On the night. And I'll do the voices.
+	comfort: I'll read it out. To all of them. And I'll do the voices.
+	@ flag letter aloud
 @ trust comfort 1
 She folds it along its old folds, and opens the ledger, and puts it in at page sixty.
 comfort: There. That's where he'd got to.
@@ -173,6 +178,8 @@ comfort: There. That's where he'd got to.
 {"id": "eve", "name": "One Night in May", "set": "centre", "cast": ["pell", "comfort", "wim", "captain", "juno", "tove"], "round": 14, "moment": "summer", "text": """
 The season is over. The last table has been printed. There's one match left to play in it, and it started {years} years ago.
 Nobody said to meet here. It's just that they've all come.
+if letter=aloud
+	Comfort has read them the letter. She did the voices. There's only one voice in it, but she did it very well.
 juno: Four thousand listeners. FOUR THOUSAND. The lighthouse has asked for the team news.
 pell: I have brought the regulation. In case anybody should ask to see it.
 pell: I have also brought sandwiches.
@@ -191,16 +198,16 @@ if goose_job=staff
 if goose_job=horse
 	pell: Is that the horse?
 if goose_job=fined
-	pell: I kept your cheque, you know. I had it framed.
-The light goes, a bit at a time, the way it does in May. After a while you see what they're doing. They're standing in the dark at Tallow Lane, close enough to touch, and nobody minds it at all.
+	pell: I kept the stub of your receipt, you know. I had it framed.
+The light goes, a bit at a time, the way it does in May. Soon you can't see who's got the sandwiches. Nobody goes home.
 wim: Right, then.
 """},
 
-{"id": "whistle", "name": "The Final Whistle", "set": "centre_night", "cast": ["holt", "captain", "tove", "wim", "comfort", "pell"], "round": 14, "moment": "whistle", "crowd": true, "text": """
+{"id": "whistle", "name": "The Final Whistle", "set": "centre_night", "cast": ["holt", "captain", "kid", "tove", "wim", "comfort", "pell"], "round": 14, "moment": "whistle", "crowd": true, "text": """
 It's a small, ordinary whistle, and it goes three times. It has been a very long time coming.
 if result=won
 	You've won it. {score_end}. For a second nobody makes a sound, as if they'd all like to check with somebody first.
-	Then the whole of Tallow Lane goes up like a firework.
+	Then Tallow Lane makes a noise they complain about in Saltmarsh.
 	captain: It's over. Boss, it's OVER. We finished it!
 	Casimir Holt comes across the grass with the blue box in his hand. He's holding it out before he gets there.
 	holt: I've been looking after this for you.
@@ -213,17 +220,22 @@ if result=drew
 	captain: It's over, boss. It finished. We actually finished it.
 if result=lost
 	You've lost it. {score_end}. There's a silence, and you find that you're waiting for it to hurt.
-	Casimir Holt takes the medal out of its box, and for the first time in {years} years he puts it round his neck.
+	Casimir Holt takes the medal out of its box, and for the first time in his life he puts it round his neck.
 	if answer=asked
 		holt: I said I'd wear it.
 	holt: Thank you. I mean that. I know what it's for.
 	Then somebody starts clapping. It's Comfort. Then it's a stand, and then it's all of them, on and on, for eleven players lying flat on their backs on Wim's grass.
 	captain: We lost. We actually LOST! It's got an END!
+if sold_kid
+	kid: It's full, boss. I'm in the wrong shirt, but it's full.
+else
+	kid: It's full, boss. It's actually full.
 In the front row there's a wheelchair, and a blanket, and a very old woman with both hands flat on her knees, still keeping time.
 tove: Mum? That was it. They sang it, the last line, all of them. Was that it, Mum? Was that how it went?
 Inga Lind thinks about it.
 \"No,\" she says.
-\"It's better.\"
+\"Mine rhymed.\"
+She pats the blanket flat. \"Do it again.\"
 Nobody goes home. The players don't. Kingsmere don't. There's a man in a bow tie asking everybody, one after another, if this is the football, and it turns out he's a lighthouse keeper.
 It's nearly midnight when Wim comes and finds you, with his cap in his hands.
 wim: Shall I turn them off, then?
@@ -247,7 +259,7 @@ It's a sock.
 comfort: It was in the lining of the coat. {kid}'s. Do you know, I nearly left it there.
 And then everybody's got something to be getting on with, and it's you and Wim, and the gate, and the grass.
 ? What happens now?
-	wim: There's a match, Saturday. There generally is.
+	wim: There's a match in August. There generally is.
 ? Is it four hours? If you do the edges?
 	wim: Two, with somebody helping.
 You push. You lift.

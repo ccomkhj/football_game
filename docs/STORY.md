@@ -67,7 +67,7 @@ No choice is a mistake, and none can lose the ending. Each one is remembered by 
 
 | Choice | Where it comes back |
 | --- | --- |
-| The goose may stay, or may not | It stays. It walks the line in every home match and honks at offsides. Wim remembers what you said |
+| The goose may stay, or may not | It stays. It walks the line in every home match and honks late at offsides, or at nothing. Wim remembers what you said |
 | Paint the treasurer's name, or wait | Comfort's trust. If you wait, you paint it yourself in Act 2. Holt takes his hat off to it |
 | The shutter: scrub, paint, or ask at the pub | What Gus and Comfort say over the tablecloths |
 | The receipt: at the gate, or hers to show | How the pub finds out |

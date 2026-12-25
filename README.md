@@ -24,7 +24,7 @@ Needs Godot 4.8.
 godot --path .
 ```
 
-The match shows its keys on screen. A gamepad works too. Esc pauses. In a scene, S or a click goes on, the number keys answer, and Esc skips to the next choice.
+The match shows its keys on screen. A gamepad works too, and presses every button with A. Esc or Start pauses. In a scene, S or a click goes on, the number keys answer, and Esc skips to the next choice.
 
 ## Layout
 

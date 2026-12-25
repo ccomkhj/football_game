@@ -230,7 +230,7 @@ func _end(dt: float) -> void:
 		view.sfx.hit("drum")
 		view.buzz = 1.8
 	if m.clock > 87.2:
-		_say_once("stand", "They jumped! They all JUMPED! Wim's looking at it! It's not moving! IT ISN'T MOVING! NOT A HAIR!")
+		_say_once("stand", "They jumped! They all JUMPED! Wim's got his hand on it! It's not moving! IT ISN'T MOVING! NOT A HAIR!")
 	if m.clock > 89.2:
 		_say_once("late", "One minute! One minute left of %s YEARS!" % years if lead == 0 else ("We're winning it! Oh, somebody hold my hand! Dennis! DENNIS!" if lead > 0
 			else "We're behind. And you know what? Nobody's leaving. Nobody's going ANYWHERE."))

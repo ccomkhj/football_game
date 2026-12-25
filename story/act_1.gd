@@ -67,7 +67,7 @@ comfort: You'll be the new president. Sit down. Not there, that's whites.
 comfort: Comfort Osei. I own nine machines, of which eight work, and I hear you need a treasurer.
 comfort: I charge nothing. In return I see every receipt. If somebody buys an orange, I want to meet the orange.
 ? You're hired.
-	comfort: Let me finish. You've heard my name. You haven't understood it yet.
+	comfort: You haven't asked about the surname. People generally want to know about the surname.
 ? Why would you do it for nothing?
 	comfort: Because I'd like to see it done properly, once, in front of everybody.
 comfort: My father was Ebenezer Osei. He was treasurer of this club on the night the lights went out.
@@ -75,7 +75,7 @@ comfort: People will tell you he forgot to pay the electricity. They'll tell you
 @ fact unpaid
 ? Did he forget?
 	comfort: He ironed his shoelaces.
-	comfort: No. He did not forget. I've never been able to prove it, and there you have the whole of my life. Mind the whites.
+	comfort: No. He did not forget. I can't prove it, and I've been asked to drop the subject in four different shops. Mind the whites.
 ? That was a long time ago.
 	comfort: It was last Tuesday. Ask anybody.
 There's a board by the gate where the club's officers are listed. At the moment it says GROUNDSMAN, W. TARRANT, and under that, in chalk, GOOSE.
@@ -85,7 +85,6 @@ There's a board by the gate where the club's officers are listed. At the moment 
 	@ fans -20
 	comfort: In paint?
 	you: In paint.
-	She straightens a pile of towels that was already straight.
 	comfort: You'll lose people over it.
 	comfort: ...Thank you.
 ? Leave it off for now, until people have seen her work.
@@ -114,7 +113,7 @@ juno: \"Floodlights went out, seventy-first minute. Osei never paid the bill. Le
 @ fact given
 juno: Word for word. Which is weird, isn't it? Nobody remembers anything word for word.
 ? So what do you think happened?
-	juno: I think nobody asked.
+	juno: I think nobody asked twice.
 	@ trust juno 1
 ? Maybe it's word for word because it's true.
 	juno: Maybe. My nan's got a story like that. She was never in the navy.
@@ -171,7 +170,7 @@ gus: And now I hear there's an Osei doing your books.
 ? If you've a complaint, the launderette's open till eight.
 	@ trust comfort 1
 	gus: I wouldn't know. I send my tablecloths to Eastvale.
-	you: That's an hour away.
+	you: There's a launderette across the road.
 gus: Look, I've nothing against her. I drive my washing to Eastvale, that's all. Forty minutes each way, every Monday, since I was old enough to hold the wheel. It's nothing personal.
 He sees your face, and goes to change a barrel that you're fairly sure was new.
 """},
@@ -194,7 +193,7 @@ captain: Third team or first team, that's the shirt. Come on.
 A letter comes from the League. The envelope has been addressed with a ruler.
 pell: Dear President. It has come to the League's attention that a goose has been present on the field of play at each of your home fixtures.
 pell: Regulation 12, paragraph 4. \"No animal shall be admitted to the playing area, other than a police horse.\"
-pell: Please confirm in writing whether the goose is a police horse. Yours faithfully, E. Pell, Registrar.
+pell: The fine is two hundred euros. Alternatively, please confirm in writing that the goose is a police horse. Yours faithfully, E. Pell, Registrar.
 ? Reply: it's a member of staff.
 	@ flag goose_job staff
 	pell: Dear President. Thank you for the enclosed contract of employment. I note that it has been signed with a foot.
@@ -225,6 +224,5 @@ Wim is a little way off by himself, with his head back, looking up at the floodl
 	wim: In a minute.
 	wim: Nothing wrong with them, you know. People think they broke.
 	He seems to feel he's said a good deal, and goes to look for a corner flag.
-Behind him the scoreboard still says seventy-one.
 """},
 ]

@@ -12,12 +12,12 @@ The beam is cracked. It hasn't split along the grain the way old wood does. It's
 On the side, in square carpenter's pencil: GOOD FOR 800. A. ROOK.
 wim: He built it himself. It was a good stand. It was good for eight hundred, and he wrote it on there so nobody'd forget.
 wim: I counted them on. That was my job. Eight hundred, click, shut the gate. And there was two thousand more still out in the lane, and it was the last night, and your grandfather couldn't bear it.
-wim: He opened the other gate. He couldn't say no to anybody. It's what was wrong with him. It's what was right with him and all.
+wim: He opened the other gate. He couldn't say no to anybody. We'd four windows in this whole ground, and two window cleaners.
 ? How many were on it?
 	wim: Fifteen hundred. Thereabouts. I'd stopped clicking.
 ? Did he know?
 	wim: He knew what he'd written. I think he'd got to believing it was a manner of speaking.
-wim: I was under here. Seventy minutes gone. I could hear it working. And over my head they were singing that song.
+wim: I was underneath. Seventy minutes gone. I could hear it working. And over my head they were singing that song.
 wim: You know what they do on the last line of that song.
 ? They jump.
 	wim: They jump.
@@ -29,7 +29,7 @@ wim: But the switch was there. It was just there, by my hand. And I thought, wha
 wim: They stand still.
 He lets that be for a moment.
 wim: They stood ever so still. And then they did what people do. They lit matches. They got hold of whoever was next to them. They came down those stairs one at a time, saying \"mind the third one, love\", to folk they'd never met.
-wim: Twenty minutes. I stood underneath with my back against it, as if that'd help. When the last one was off, it dropped as far as you see.
+wim: Twenty minutes. I stood there with my back against it, as if that'd help. When the last one was off, it dropped a hand's width and stopped.
 wim: Three thousand people. One lad lost a shoe.
 @ fact beam
 @ fact switch
@@ -106,7 +106,7 @@ wim: It was me. It wasn't Ebenezer Osei. He'd paid it. He'd paid it the day befo
 He tells them. The gate, the beam, the fourth line, the four seconds. He tells it badly, in the wrong order, mostly to the grass. Nobody coughs.
 wim: I should have said so in the morning. I let a good man carry it, because he was better at carrying things than me. And he never put it down.
 wim: That's all. The grass is cut.
-Nobody claps. It isn't that kind of quiet.
+Nobody claps. The radio in the tea hut is a second behind, so they all hear it twice. \"The grass is cut.\"
 if tape=aired
 	They've all heard the crack. They heard it at nine o'clock at night, in their kitchens. Now they know what it was.
 if tape=quiet
@@ -119,12 +119,12 @@ tove: My mum. Front row. She was just about to sing.
 They go on getting up, here and there, and then everywhere, and it takes you a moment to see what they're doing. They're being counted.
 @ trust town 2
 @ fans 200
-Gus Marlow is the last. He's at the back, by the tea hut. For the first time in {years} years he opens his mouth and nothing comes out.
+Gus Marlow is the last. He's at the back, by the tea hut. He has told this story across a bar for years, and he has always left a bit out.
 gus: I was on the stairs. I had a tray.
 And now they've all turned round, the whole ground, and they're looking at Comfort Osei.
 She looks back at them. She looks at her watch.
 comfort: Well. Some of us have shirts to wash.
-But she takes the long way out. She goes all the way round by the touchline, slowly, with her father's ledger under her arm. As she passes, row after row, they take off their hats.
+But she takes the long way out. She goes all the way round by the touchline, slowly, with her father's ledger under her arm. Row after row, people say good afternoon. She answers every one of them. It takes her twenty minutes.
 """},
 
 {"id": "tablecloths", "name": "Forty Degrees", "set": "wash", "cast": ["comfort", "gus"], "round": 7, "text": """
@@ -169,7 +169,7 @@ wim: But there's not a chair in the school he didn't mend. Every pew in the chur
 	wim: Any day he liked. He walked round with it every day, the same as me.
 ? He left me the key.
 	wim: He did.
-	wim: He could have thrown it in the canal. You don't leave somebody a key if you want the door kept shut.
+	wim: He could have thrown it in the canal. He ate a tin of biscuits, so he'd have something to post it in.
 There's a sign-writer outside with a pot of white paint. The stand needs a name, and he's paid by the hour.
 ? The Osei Stand.
 	@ flag stand osei
@@ -192,12 +192,12 @@ pell: Dear President. I am writing to you about Regulation 19.
 pell: I should explain that I read the regulations through every winter. There is not much else to do here in the winter.
 pell: Regulation 19 concerns abandoned matches. Such a match may be resumed \"at the next convenient date, from the minute and the score at which it stopped, provided that both clubs are members of the same division.\"
 pell: It does not say how long one may wait. I have looked. I have looked on the back.
-pell: The Board has asked me to correct this. I have written out the correction, and I now find I have no stamps. I expect I shall find some at the end of next season.
+pell: The Board has asked me to correct this. I have written out the correction, and I now find I have no stamps. I expect I shall find some when it no longer matters.
 pell: Kingsmere play in Division One.
 pell: You will understand that I am not able to advise you. I only enclose the current table.
 @ fact unwhistled
 ? Read it again, slowly.
-	pell: \"...from the minute, and the score, at which it stopped.\"
+	There's a note in the margin, in pencil. \"No final whistle. I checked.\"
 ? Run to the launderette.
 	You've read it out before you're through the door. Comfort takes the letter from you, and reads it, and goes to get her other glasses, and reads it again.
 	\"There's something in the margin,\" she says. \"In pencil. It says, 'No final whistle. I checked.'\"
@@ -207,7 +207,7 @@ pell: I have never been sure why. It is the only brave thing I have ever done, a
 """},
 
 {"id": "one_more", "name": "You'd Need the Lights", "set": "touch", "cast": ["tove", "wim", "juno", "comfort"], "round": 14, "moment": "summer", "if": "up", "text": """
-Division One. There is no Division Nought. You've run out of up.
+Division One. There is no Division Nought. You've run out of up. You did it away from home, and they all came here to listen, and nobody's left.
 tove: We did a cake in the shape of a one! It's mostly just a stick!
 juno: Say it on air. Go on. Everybody's listening. What happens next year?
 ? We finish the match.
@@ -215,7 +215,7 @@ juno: Say it on air. Go on. Everybody's listening. What happens next year?
 	You'd think they'd cheer. They don't. It goes round the ground like wind going over long grass, as everybody turns to tell whoever's behind them.
 ? We play Kingsmere. For ninety minutes. And then for nineteen.
 	@ fans 150
-	There's a pause while three stands do the sum. Then the noise starts at the scoreboard end, and comes round the ground towards you like something being unrolled.
+	There's a pause while the whole ground does the sum. Then the noise starts at the scoreboard end, and comes round to you like something being unrolled.
 When it's quiet again, somebody clears his throat.
 wim: You'd need lights.
 Everybody looks up. Everybody had stopped seeing them, years ago, the way you stop seeing a hill.

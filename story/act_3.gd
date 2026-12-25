@@ -22,7 +22,7 @@ juno: Hear the song? They're on the fourth line. Now.
 Crack.
 It's short and dry and enormous, like a branch going in a hard frost.
 @ sound clunk
-Then, a second later, much smaller and much nearer: clunk.
+Then, a second later, much smaller: clunk.
 And the roar stops. It doesn't fade. It stops, like three thousand people all breathing in.
 \"Oh,\" says Dennis.
 Then there are fourteen seconds of nothing at all, and the tape runs out.
@@ -71,7 +71,7 @@ kid: A man from Kingsmere came round. He had a folder. My mum gave him the good 
 kid: They've got nine pitches. They've got a person whose whole job is sleep.
 kid: They'll give the club forty-five thousand. And they'd teach me properly, and if I was good enough I'd be in their first team in a couple of years.
 kid: I said I'd ask you first.
-? Go. Be brilliant. Come back and see us.
+? Go. And write to Comfort, or she'll worry.
 	@ flag sold_kid yes
 	@ cash 45000
 	kid: Are you sure?
@@ -176,10 +176,10 @@ wim: You didn't ask.
 ? I thought you'd tell me when you were ready.
 	wim: Your grandfather did that. Waited. He was a terrible man for waiting.
 ? I'm asking now.
-	wim: Aye. I know you are.
-wim: They were all jumping about, this afternoon. When the second one went in. The whole lot of them, up and down, like daft things.
+	wim: Aye. Not today, though. There's bunting.
+wim: They all came here to listen to it, this afternoon. And when Juno said we were up, they jumped. The whole lot of them, up and down, like daft things.
 if stadium>=2
-	wim: I wasn't watching the match. I was watching the stand. And it didn't move. Not a hair.
+	wim: I wasn't listening. I was watching the stand. And it didn't move. Not a hair.
 	wim: I stood there and I looked at it and I thought, well. There you are, then. That's what it's supposed to do.
 else
 	wim: I was underneath, with my hand on that prop. The whole ninety minutes. My arm's gone dead.

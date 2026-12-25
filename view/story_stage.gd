@@ -77,7 +77,10 @@ func _person(who: String, scene: Dictionary, club: Club) -> Person:
 	var story := club.story
 	var sheet := club.sheet()
 	var coat := Color.TRANSPARENT
-	if who == "kid" and "pocket" in story.seen and (scene.get("moment", "") != "kickoff" or story.flags.has("sold_kid")):
+	if who == "kid" and scene.id == "whistle": ## straight off the pitch, on one side or the other
+		if story.flags.has("sold_kid"):
+			return Person.from_card(story.card(who), Color(League.RIVAL_SHIRT), Color("1a2136"))
+	elif who == "kid" and "pocket" in story.seen and (scene.get("moment", "") != "kickoff" or story.flags.has("sold_kid")):
 		coat = COAT
 	if who == "captain" and club.player(int(story.people.captain.id)) == null:
 		coat = Color("39465c")

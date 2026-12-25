@@ -4,7 +4,7 @@ extends RefCounted
 const LINES := {
 	"kickoff": [
 		"This is Roof Radio! It's {us} against {them}, and I've got a new battery!",
-		"We're off! Forty of you are listening. I know, because I asked at the bus stop.",
+		"We're off! Some of you are listening. I know, because I asked at the bus stop.",
 		"Good afternoon, ships at sea. {us} are in {colour}. {them} are in trouble. I hope.",
 		"And they've kicked it. That's how you start. I've been reading up.",
 		"If you can hear this, wave at the launderette.",
@@ -41,14 +41,20 @@ const LINES := {
 	],
 	"post": [
 		"OFF THE POST! I heard that from HERE!",
-		"The woodwork! Wim painted that yesterday!",
+		"The woodwork! I felt that in my fillings!",
 		"It's hit the frame! It's still ringing! Can you hear that? That's REAL!",
 	],
 	"offside": [
-		"Flag's up. The goose agrees. The goose always agrees.",
+		"Flag's up. The goose will tell you it saw that. The goose did not see that.",
 		"Offside, they say. The Linesman's furious with everybody.",
 		"Offside! I've had it explained to me twice. I nod.",
 		"Offside. It's when you're too good too early.",
+	],
+	"goose": [
+		"That was the goose. Play on.",
+		"The Linesman has given something. Nobody's sure what. It's a throw-in.",
+		"Honk, says the Linesman. The ball's in the car park.",
+		"The goose would like a word with the referee. The referee's doing up his laces.",
 	],
 	"yellow": [
 		"That's a yellow card, and that's grass stain. Comfort won't like either.",
@@ -90,12 +96,12 @@ const LINES := {
 		"Wim's looking at the grass. He's not looking at the match. He's looking at the GRASS.",
 		"There's a lovely bit of passing going on. I don't know who by.",
 		"For those just joining us: they're the ones in {colour}.",
-		"The Linesman has found a chip.",
+		"We're hearing that the Linesman has found a chip. More on that as we get it.",
 		"That's a lot of running. I get tired just saying it.",
-		"The Eleven have started the song again. They'll get as far as they get.",
-		"Comfort Osei is in the stand with a notebook. If you're chewing gum, swallow it.",
+		"The Eleven have started the song again. I'm leaving the window open.",
+		"Comfort Osei is listening to this with a notebook. If you're chewing gum, swallow it.",
 		"A gentleman has rung in to ask if it's always this loud. Yes, sir. It's a radio.",
-		"I can see Gus Marlow pretending he isn't watching.",
+		"Gus Marlow's rung up to say he isn't listening.",
 	],
 }
 

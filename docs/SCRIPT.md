@@ -130,7 +130,7 @@ You go round to pay it.
 
 **You can say:** You're hired.
 
-> **Comfort Osei:** Let me finish. You've heard my name. You haven't understood it yet.
+> **Comfort Osei:** You haven't asked about the surname. People generally want to know about the surname.
 
 **You can say:** Why would you do it for nothing?
 
@@ -146,7 +146,7 @@ _(New in the notebook: The bill, they say)_
 
 > **Comfort Osei:** He ironed his shoelaces.
 >
-> **Comfort Osei:** No. He did not forget. I've never been able to prove it, and there you have the whole of my life. Mind the whites.
+> **Comfort Osei:** No. He did not forget. I can't prove it, and I've been asked to drop the subject in four different shops. Mind the whites.
 
 **You can say:** That was a long time ago.
 
@@ -159,8 +159,6 @@ There's a board by the gate where the club's officers are listed. At the moment 
 > **Comfort Osei:** In paint?
 >
 > **You:** In paint.
->
-> She straightens a pile of towels that was already straight.
 >
 > **Comfort Osei:** You'll lose people over it.
 >
@@ -213,7 +211,7 @@ _(New in the notebook: The title went to Kingsmere)_
 
 **You can say:** So what do you think happened?
 
-> **Juno Baek:** I think nobody asked.
+> **Juno Baek:** I think nobody asked twice.
 
 **You can say:** Maybe it's word for word because it's true.
 
@@ -311,7 +309,7 @@ The Wick has stood on the corner since Tallow Lane made candles. There's a photo
 
 > **Gus Marlow:** I wouldn't know. I send my tablecloths to Eastvale.
 >
-> **You:** That's an hour away.
+> **You:** There's a launderette across the road.
 
 **Gus Marlow:** Look, I've nothing against her. I drive my washing to Eastvale, that's all. Forty minutes each way, every Monday, since I was old enough to hold the wheel. It's nothing personal.
 
@@ -355,7 +353,7 @@ A letter comes from the League. The envelope has been addressed with a ruler.
 
 **Mr Pell:** Regulation 12, paragraph 4. "No animal shall be admitted to the playing area, other than a police horse."
 
-**Mr Pell:** Please confirm in writing whether the goose is a police horse. Yours faithfully, E. Pell, Registrar.
+**Mr Pell:** The fine is two hundred euros. Alternatively, please confirm in writing that the goose is a police horse. Yours faithfully, E. Pell, Registrar.
 
 **You can say:** Reply: it's a member of staff.
 
@@ -408,8 +406,6 @@ Wim is a little way off by himself, with his head back, looking up at the floodl
 >
 > He seems to feel he's said a good deal, and goes to look for a corner flag.
 
-Behind him the scoreboard still says seventy-one.
-
 
 ## Act 2. Paid in Full (Division 4)
 
@@ -417,7 +413,7 @@ Behind him the scoreboard still says seventy-one.
 
 _after round 1_
 
-{kid_full} is the first name in the new academy register. It's also the only name in it.
+The academy has a register now. {kid_full} is the first name in it. Comfort has left room for another two hundred.
 
 It's seven in the morning. Training is at ten. There's somebody kicking a ball against the wall, left foot, over and over, saying sorry to the wall when it goes wrong.
 
@@ -456,7 +452,7 @@ Somebody has painted two words across it, a metre high. STILL OWING.
 
 **Comfort Osei:** They've spelled it right. That's something.
 
-**Comfort Osei:** I did wonder how long we'd have. You start winning, and people start to care again. And when this town cares about its football club, it remembers who to be angry with.
+**Comfort Osei:** I did wonder how long we'd have. Nobody minded me while there wasn't a club. You would go and get promoted.
 
 **You can say:** Fetch two brushes and a bucket.
 
@@ -501,17 +497,19 @@ Page one has been added up in blue ink. Then again in black. Then in pencil. The
 
 _(New in the notebook: Nineteen years of Sundays)_
 
-**You can say:** Did he ever find one?
+**Comfort Osei:** He did find one. He'd paid the window cleaner twice. The man had died by then, so he went round and apologised to the son.
 
-> **Comfort Osei:** One. He'd paid the window cleaner twice.
->
-> **Comfort Osei:** The window cleaner had died by then. So he went round and apologised to the son.
+**You can say:** But it wasn't the one he was looking for.
+
+> **Comfort Osei:** No. It was four euros.
 
 **You can say:** When did he stop?
 
-> **Comfort Osei:** Four years ago, in March. He was on page sixty.
+> **Comfort Osei:** The March he died. He was on page sixty.
 
 She lines the ledger up with the edge of the machine.
+
+**Comfort Osei:** I do the Sundays now. I haven't found it either.
 
 **Comfort Osei:** He paid that bill. I know he did. But there's no receipt in here, and my father without a receipt is like that goose without an opinion. It doesn't happen.
 
@@ -595,8 +593,6 @@ _Otherwise:_
 
 **Gus Marlow:** All right. So he paid.
 
-He wipes a piece of the bar that he's already wiped.
-
 **Gus Marlow:** I'm not saying anything. I'm only saying. If the bill was paid, then the lights didn't get cut off.
 
 **Gus Marlow:** So they got turned off.
@@ -617,7 +613,7 @@ He opens his mouth to answer himself. You watch him get there, and not like it, 
 
 **Gus Marlow:** I've got to see to the barrel.
 
-He hasn't said he was wrong about Ebenezer Osei. You've noticed. So, you think, has he.
+On your way out he gives you two bags of crisps, and won't take any money for them.
 
 
 ### Regulation 31
@@ -661,7 +657,7 @@ It's past nine at night. The ground is locked, and there's somebody on the pitch
 
 **{kid}:** It's all right, actually. If you go slowly. If you know where everything is.
 
-**{kid}:** {captain} showed me how. You don't rush, and you count out loud, so the dark knows you're coming.
+**{kid}:** {captain} showed me how. You don't rush, and you count out loud, so nobody walks into you.
 
 **You can say:** Where did {captain} learn that?
 
@@ -680,9 +676,9 @@ It's past nine at night. The ground is locked, and there's somebody on the pitch
 
 _after the last match of the season, if `up`_
 
-Promoted again. An hour after the whistle there's one person left in the stand. Row C. She's brought a cushion.
+Promoted again. Half the town came to Tallow Lane to hear it on the radio. An hour after the whistle there's one person left in the stand. Row C. She's brought a cushion.
 
-**Comfort Osei:** I've never sat down at a match. Did you know that? I always stood at the back, by the way out. In case.
+**Comfort Osei:** I've never sat down in here. Did you know that? I always stand at the back, by the way out. In case.
 
 **Comfort Osei:** People kept nodding at me. It's exhausting.
 
@@ -694,13 +690,13 @@ Promoted again. An hour after the whistle there's one person left in the stand. 
 
 **You can say:** He'd have liked today.
 
-> **Comfort Osei:** He'd have liked the gate receipts.
+> **Comfort Osei:** He'd have liked the goal difference.
 >
 > **Comfort Osei:** ...He'd have liked today.
 
 She gets up, and brushes off the cushion, and folds it into a square.
 
-**Comfort Osei:** I'm not finished, you know. I know who didn't do it. Now I'd like to know who did.
+**Comfort Osei:** I'm not finished, you know. That's one name crossed off. I've never left a list like that.
 
 Down on the pitch, Wim has stopped the mower. He stands there with his hand on it.
 
@@ -751,7 +747,7 @@ It's short and dry and enormous, like a branch going in a hard frost.
 
 _(clunk)_
 
-Then, a second later, much smaller and much nearer: clunk.
+Then, a second later, much smaller: clunk.
 
 And the roar stops. It doesn't fade. It stops, like three thousand people all breathing in.
 
@@ -845,7 +841,7 @@ _at the club, if `kid_here round>=5`_
 
 **{kid}:** I said I'd ask you first.
 
-**You can say:** Go. Be brilliant. Come back and see us.
+**You can say:** Go. And write to Comfort, or she'll worry.
 
 > **{kid}:** Are you sure?
 >
@@ -1016,13 +1012,13 @@ Wim isn't at the party. He's walking the touchline with the Linesman stepping al
 
 **You can say:** I'm asking now.
 
-> **Wim Tarrant:** Aye. I know you are.
+> **Wim Tarrant:** Aye. Not today, though. There's bunting.
 
-**Wim Tarrant:** They were all jumping about, this afternoon. When the second one went in. The whole lot of them, up and down, like daft things.
+**Wim Tarrant:** They all came here to listen to it, this afternoon. And when Juno said we were up, they jumped. The whole lot of them, up and down, like daft things.
 
 _If `stadium>=2`:_
 
-> **Wim Tarrant:** I wasn't watching the match. I was watching the stand. And it didn't move. Not a hair.
+> **Wim Tarrant:** I wasn't listening. I was watching the stand. And it didn't move. Not a hair.
 >
 > **Wim Tarrant:** I stood there and I looked at it and I thought, well. There you are, then. That's what it's supposed to do.
 
@@ -1061,7 +1057,7 @@ On the side, in square carpenter's pencil: GOOD FOR 800. A. ROOK.
 
 **Wim Tarrant:** I counted them on. That was my job. Eight hundred, click, shut the gate. And there was two thousand more still out in the lane, and it was the last night, and your grandfather couldn't bear it.
 
-**Wim Tarrant:** He opened the other gate. He couldn't say no to anybody. It's what was wrong with him. It's what was right with him and all.
+**Wim Tarrant:** He opened the other gate. He couldn't say no to anybody. We'd four windows in this whole ground, and two window cleaners.
 
 **You can say:** How many were on it?
 
@@ -1071,7 +1067,7 @@ On the side, in square carpenter's pencil: GOOD FOR 800. A. ROOK.
 
 > **Wim Tarrant:** He knew what he'd written. I think he'd got to believing it was a manner of speaking.
 
-**Wim Tarrant:** I was under here. Seventy minutes gone. I could hear it working. And over my head they were singing that song.
+**Wim Tarrant:** I was underneath. Seventy minutes gone. I could hear it working. And over my head they were singing that song.
 
 **Wim Tarrant:** You know what they do on the last line of that song.
 
@@ -1095,7 +1091,7 @@ He lets that be for a moment.
 
 **Wim Tarrant:** They stood ever so still. And then they did what people do. They lit matches. They got hold of whoever was next to them. They came down those stairs one at a time, saying "mind the third one, love", to folk they'd never met.
 
-**Wim Tarrant:** Twenty minutes. I stood underneath with my back against it, as if that'd help. When the last one was off, it dropped as far as you see.
+**Wim Tarrant:** Twenty minutes. I stood there with my back against it, as if that'd help. When the last one was off, it dropped a hand's width and stopped.
 
 **Wim Tarrant:** Three thousand people. One lad lost a shoe.
 
@@ -1230,7 +1226,7 @@ He tells them. The gate, the beam, the fourth line, the four seconds. He tells i
 
 **Wim Tarrant:** That's all. The grass is cut.
 
-Nobody claps. It isn't that kind of quiet.
+Nobody claps. The radio in the tea hut is a second behind, so they all hear it twice. "The grass is cut."
 
 _If `tape=aired`:_
 
@@ -1252,7 +1248,7 @@ Then, in row C, an old woman gets to her feet. "I was on that stand," she says. 
 
 They go on getting up, here and there, and then everywhere, and it takes you a moment to see what they're doing. They're being counted.
 
-Gus Marlow is the last. He's at the back, by the tea hut. For the first time in {years} years he opens his mouth and nothing comes out.
+Gus Marlow is the last. He's at the back, by the tea hut. He has told this story across a bar for years, and he has always left a bit out.
 
 **Gus Marlow:** I was on the stairs. I had a tray.
 
@@ -1262,7 +1258,7 @@ She looks back at them. She looks at her watch.
 
 **Comfort Osei:** Well. Some of us have shirts to wash.
 
-But she takes the long way out. She goes all the way round by the touchline, slowly, with her father's ledger under her arm. As she passes, row after row, they take off their hats.
+But she takes the long way out. She goes all the way round by the touchline, slowly, with her father's ledger under her arm. Row after row, people say good afternoon. She answers every one of them. It takes her twenty minutes.
 
 
 ### Forty Degrees
@@ -1348,7 +1344,7 @@ _after round 9_
 
 > **Wim Tarrant:** He did.
 >
-> **Wim Tarrant:** He could have thrown it in the canal. You don't leave somebody a key if you want the door kept shut.
+> **Wim Tarrant:** He could have thrown it in the canal. He ate a tin of biscuits, so he'd have something to post it in.
 
 There's a sign-writer outside with a pot of white paint. The stand needs a name, and he's paid by the hour.
 
@@ -1381,7 +1377,7 @@ _after round 11_
 
 **Mr Pell:** It does not say how long one may wait. I have looked. I have looked on the back.
 
-**Mr Pell:** The Board has asked me to correct this. I have written out the correction, and I now find I have no stamps. I expect I shall find some at the end of next season.
+**Mr Pell:** The Board has asked me to correct this. I have written out the correction, and I now find I have no stamps. I expect I shall find some when it no longer matters.
 
 **Mr Pell:** Kingsmere play in Division One.
 
@@ -1391,7 +1387,7 @@ _(New in the notebook: Regulation 19)_
 
 **You can say:** Read it again, slowly.
 
-> **Mr Pell:** "...from the minute, and the score, at which it stopped."
+> There's a note in the margin, in pencil. "No final whistle. I checked."
 
 **You can say:** Run to the launderette.
 
@@ -1410,7 +1406,7 @@ _(New in the notebook: Regulation 19)_
 
 _after the last match of the season, if `up`_
 
-Division One. There is no Division Nought. You've run out of up.
+Division One. There is no Division Nought. You've run out of up. You did it away from home, and they all came here to listen, and nobody's left.
 
 **Tove Lind:** We did a cake in the shape of a one! It's mostly just a stick!
 
@@ -1422,7 +1418,7 @@ Division One. There is no Division Nought. You've run out of up.
 
 **You can say:** We play Kingsmere. For ninety minutes. And then for nineteen.
 
-> There's a pause while three stands do the sum. Then the noise starts at the scoreboard end, and comes round the ground towards you like something being unrolled.
+> There's a pause while the whole ground does the sum. Then the noise starts at the scoreboard end, and comes round to you like something being unrolled.
 
 When it's quiet again, somebody clears his throat.
 
@@ -1455,17 +1451,19 @@ He tries the gate. It doesn't move. He doesn't swear at it. He puts his shoulder
 
 He takes a flat blue box out of his coat and opens it on the gatepost. There's a medal in it. CHAMPIONS. The velvet hasn't got a mark on it.
 
-**Casimir Holt:** The League telephoned me on the Tuesday. Would we care to come back and finish, or would we take it as it stood?
+**Casimir Holt:** The League telephoned on the Tuesday. Nobody at this end was answering. Would we care to wait, or would we take the title? Our chairman asked his captain.
 
-**Casimir Holt:** I was twenty-six. I had a bad ankle, and we'd been hanging on for our lives for half an hour. I said we'd take it as it stood.
+**Casimir Holt:** I was twenty-six. I had a bad ankle, and I'd been chasing your lot round this pitch for seventy-one minutes. I said we'd take it.
 
 **You can say:** So you got the medal.
 
-> **Casimir Holt:** I got a medal. {Years} years, and when my children ask me what it's for, I say it's for football.
+> **Casimir Holt:** I got a medal.
 
 **You can say:** Why have you come now?
 
-> **Casimir Holt:** I read about your groundsman. I thought, there's another one who couldn't put it down.
+> **Casimir Holt:** I read about your groundsman. I've had myself driven here three times since. This is the first time I've got out.
+
+**Casimir Holt:** {Years} years. When my children ask me what it's for, I say it's for football.
 
 **Casimir Holt:** I've spoken to my board. I can sign it over to you. The title. There's a form. It would be yours by lunchtime.
 
@@ -1518,7 +1516,7 @@ _If `flight`:_
 
 _Otherwise:_
 
-> **{captain}:** They were coming right at me, all of them, with the ball somewhere in the middle. And then there wasn't anything.
+> **{captain}:** They were coming right at me, all of them, and somebody swung a leg at it. And then there wasn't anything.
 
 **{captain}:** And nobody moved. And I thought, my job's the ball. That's my whole job. So I went to get it.
 
@@ -1554,9 +1552,9 @@ _(New in the notebook: A hole in the side netting)_
 >
 > **{captain}:** He didn't ask what for.
 >
-> **{captain}:** I'll bring it. On the night. It's the match ball, isn't it? It's the only one it can be.
+> **{captain}:** I'll bring it. On the night. I've got my own pump now.
 
-{captain} does the bag up, carefully, the way you'd do up a small child's coat. For a moment there isn't a day between them, the captain and the ball boy.
+{captain} does the bag up, and gets as far as the corner flag, and comes back to check it's done up.
 
 
 ### Their Firsts
@@ -1577,7 +1575,7 @@ _If `sold_kid`:_
 >
 > **You can say:** You're going to be awful to us, aren't you?
 >
-> > **{kid}:** I'm going to try and score, yeah.
+> > **{kid}:** I'm going to try, yeah.
 > >
 > > **{kid}:** Is that all right?
 > >
@@ -1589,11 +1587,11 @@ _Otherwise:_
 
 > **{kid}:** Nine pitches. And they still had to come here.
 >
-> {kid} looks up at the stand, and then all the way round it, slowly, as if counting the seats.
+> {kid} looks up at the stand, and then all the way round it.
 >
-> **{kid}:** It's full, boss.
+> **{kid}:** I used to do this bit on the second bus, boss.
 >
-> **{kid}:** It's actually full.
+> **{kid}:** I'd got the weather wrong.
 
 **{captain}:** This one's ninety minutes and three points. That's all it is. The other one's for later.
 
@@ -1604,7 +1602,7 @@ _Otherwise:_
 
 _after round 8_
 
-The electrician reads out the list as if it were a will. Forty-eight lamps. All new cable. Switchgear. "And you've got birds in two of them."
+The electrician reads out the list as if it were a will. Forty-eight lamps. All new cable. "Nothing wrong with the old switch. And you've got birds in two of them."
 
 **Comfort Osei:** Twenty-six thousand euros. I've done it three ways and it's twenty-six thousand euros.
 
@@ -1624,7 +1622,7 @@ And that leaves one thing. On the night, somebody has to put the lights on.
 
 **You can say:** Wim. It should be Wim.
 
-> **Wim Tarrant:** I've not touched it. Not since. I've painted round it.
+> **Wim Tarrant:** I kept the switch. I've not touched it. Not since. I've painted round it.
 >
 > **Wim Tarrant:** What if it sticks?
 >
@@ -1687,7 +1685,13 @@ Four beats of the drum. "And when they tell us it's time to go..." What do they 
 
 You both turn round and look at the stand.
 
-**Tove Lind:** It's all right. Wim's been up there. He jumped on every single row. He did it on Tuesday, when he thought nobody was looking.
+_If `stadium>=2`:_
+
+> **Tove Lind:** It's all right. Wim's been up there. He jumped on every single row. He did it on Tuesday, when he thought nobody was looking.
+
+_Otherwise:_
+
+> **Tove Lind:** Wim says we can jump one row at a time. He's made a list.
 
 
 ### Behind the Number One
@@ -1736,7 +1740,7 @@ At the far end of the ground, the mower stops.
 
 > **Comfort Osei:** He hoped somebody would do it for him. Again.
 >
-> **Comfort Osei:** I'll read it. On the night. And I'll do the voices.
+> **Comfort Osei:** I'll read it out. To all of them. And I'll do the voices.
 
 She folds it along its old folds, and opens the ledger, and puts it in at page sixty.
 
@@ -1750,6 +1754,10 @@ _after the last match of the season_
 The season is over. The last table has been printed. There's one match left to play in it, and it started {years} years ago.
 
 Nobody said to meet here. It's just that they've all come.
+
+_If `letter=aloud`:_
+
+> Comfort has read them the letter. She did the voices. There's only one voice in it, but she did it very well.
 
 **Juno Baek:** Four thousand listeners. FOUR THOUSAND. The lighthouse has asked for the team news.
 
@@ -1787,9 +1795,9 @@ _If `goose_job=horse`:_
 
 _If `goose_job=fined`:_
 
-> **Mr Pell:** I kept your cheque, you know. I had it framed.
+> **Mr Pell:** I kept the stub of your receipt, you know. I had it framed.
 
-The light goes, a bit at a time, the way it does in May. After a while you see what they're doing. They're standing in the dark at Tallow Lane, close enough to touch, and nobody minds it at all.
+The light goes, a bit at a time, the way it does in May. Soon you can't see who's got the sandwiches. Nobody goes home.
 
 **Wim Tarrant:** Right, then.
 
@@ -1804,7 +1812,7 @@ _If `result=won`:_
 
 > You've won it. {score_end}. For a second nobody makes a sound, as if they'd all like to check with somebody first.
 >
-> Then the whole of Tallow Lane goes up like a firework.
+> Then Tallow Lane makes a noise they complain about in Saltmarsh.
 >
 > **{captain}:** It's over. Boss, it's OVER. We finished it!
 >
@@ -1830,7 +1838,7 @@ _If `result=lost`:_
 
 > You've lost it. {score_end}. There's a silence, and you find that you're waiting for it to hurt.
 >
-> Casimir Holt takes the medal out of its box, and for the first time in {years} years he puts it round his neck.
+> Casimir Holt takes the medal out of its box, and for the first time in his life he puts it round his neck.
 >
 > _If `answer=asked`:_
 >
@@ -1842,6 +1850,14 @@ _If `result=lost`:_
 >
 > **{captain}:** We lost. We actually LOST! It's got an END!
 
+_If `sold_kid`:_
+
+> **{kid}:** It's full, boss. I'm in the wrong shirt, but it's full.
+
+_Otherwise:_
+
+> **{kid}:** It's full, boss. It's actually full.
+
 In the front row there's a wheelchair, and a blanket, and a very old woman with both hands flat on her knees, still keeping time.
 
 **Tove Lind:** Mum? That was it. They sang it, the last line, all of them. Was that it, Mum? Was that how it went?
@@ -1850,7 +1866,9 @@ Inga Lind thinks about it.
 
 "No," she says.
 
-"It's better."
+"Mine rhymed."
+
+She pats the blanket flat. "Do it again."
 
 Nobody goes home. The players don't. Kingsmere don't. There's a man in a bow tie asking everybody, one after another, if this is the football, and it turns out he's a lighthouse keeper.
 
@@ -1897,7 +1915,7 @@ And then everybody's got something to be getting on with, and it's you and Wim, 
 
 **You can say:** What happens now?
 
-> **Wim Tarrant:** There's a match, Saturday. There generally is.
+> **Wim Tarrant:** There's a match in August. There generally is.
 
 **You can say:** Is it four hours? If you do the edges?
 
@@ -1938,7 +1956,13 @@ He means a beam. It's as long as a bus and black with age, and there's a steel p
 
 He throws a green tarpaulin over it and ties it down, with the sort of knot you use for things you don't want opened.
 
-**Wim Tarrant:** I'll tell you about that one when I've found the words. They're in here somewhere.
+_If `seen:ask_me`:_
+
+> **Wim Tarrant:** First Friday, I said. It'll keep till then. It's kept this long.
+
+_Otherwise:_
+
+> **Wim Tarrant:** I'll tell you about that one when I've found the words. They're in here somewhere.
 
 Then he takes the steel counter out of his coat, looks at the new stand, and shuts the counter in a drawer.
 
@@ -1976,7 +2000,7 @@ Nobody makes a cake for going down.
 
 > **Wim Tarrant:** What for? It's still here. Look at it.
 
-The Eleven sing the whole song, up to where it stops, in the rain. All eleven of them came. You counted.
+The Eleven sing the whole song in the rain, as much of it as there is. All eleven of them came. You counted.
 
 
 ### The Linesman Is Right
@@ -1985,9 +2009,9 @@ _at the club, if `round>=4`_
 
 **Juno Baek:** Stop everything. Stop. I've been back through my notes.
 
-**Juno Baek:** Second half, fifty-eighth minute. The Linesman honked. I wrote down the time, because I always do.
+**Juno Baek:** Last home match, fifty-eighth minute. The Linesman honked. I wrote down the time, because I always do.
 
-**Juno Baek:** He was offside. He was ACTUALLY offside. By a foot.
+**Juno Baek:** And their number nine was offside. He was ACTUALLY offside. By a foot.
 
 Wim puts down his rake. All three of you look at the goose. It's asleep, with its head under its wing, like anybody after a hard day.
 
@@ -2027,7 +2051,7 @@ There's a pair of socks on the counter, standing up by themselves.
 
 **{captain}:** I wore them for the first win. I can't wash them now, can I? We'd lose.
 
-**Comfort Osei:** Four matches.
+**Comfort Osei:** And every one since.
 
 **{captain}:** They're lucky.
 
@@ -2050,7 +2074,7 @@ There's a pair of socks on the counter, standing up by themselves.
 
 _at the club, if `losing>=3`_
 
-Three defeats in a row. You find that you've walked to the ground without exactly deciding to.
+Beaten again. You find that you've walked to the ground without exactly deciding to.
 
 **Wim Tarrant:** Look at that. By the corner. It's gone yellow.
 
@@ -2153,7 +2177,7 @@ It comes back on Thursday, on a coal lorry, polished. There's another note. "WE 
 
 ### Same Again
 
-_at the club, if `stay>=2 round>=3`_
+_at the club, if `division>=2 stay>=2 round>=3`_
 
 **Tove Lind:** Same division, same songs, same hill on the coach where everybody has to get out and push. I love it. I've made friends at the services.
 
@@ -2165,12 +2189,12 @@ _at the club, if `stay>=2 round>=3`_
 
 **You can say:** It isn't a bad place to be.
 
-> **Comfort Osei:** No. My father used to say you should be able to add up a season without a ruler. Some years it just takes longer.
+> **Comfort Osei:** No. And I know all the fares.
 
 
 ### What the Roller Said
 
-_at the club, if `stay>=3 round>=5`_
+_at the club, if `division>=2 stay>=3 round>=5`_
 
 There's a hole in the penalty area. Wim's standing in it. He looks extremely pleased.
 
@@ -2203,7 +2227,7 @@ There are thirty small shirts on the line, in order of size, like something seen
 
 **You can say:** How many of them can play?
 
-> **Comfort Osei:** I've no idea. But they've all got a clean collar, and somebody knows what they're called. I'd call that a start.
+> **Comfort Osei:** I've no idea. But if one of them gets lost, anybody can post them back.
 
 
 ### The Machine
@@ -2235,7 +2259,7 @@ It's the best pitch in the country. A man came with an instrument and said so. W
 
 **You can say:** It still needs cutting.
 
-> **Wim Tarrant:** It does. It takes twenty minutes. I've started talking to it, to fill the time.
+> **Wim Tarrant:** It does. It's like shaving an egg. I've started talking to it, for company.
 
 **You can say:** Your grass, Wim. You did that.
 
@@ -2300,11 +2324,11 @@ It's an umbrella. It's brand new. It's still got the price on.
 
 ### Nine Pitches
 
-_at the club, if `sold_kid stay>=1 round>=9`_
+_at the club, if `sold_kid !seen:marble round>=9`_
 
 There's a postcard propped up on machine six. On the front it says GREETINGS FROM KINGSMERE and there's a picture of a car park.
 
-"Dear everyone. The sleep person says I sleep wrong. The food is good but it's all the same height. I got ten minutes for the seconds. I hit the post."
+"Dear everyone. The sleep person says I sleep wrong. The food is good but it's all the same height. I got ten minutes for the seconds. I touched it twice."
 
 "I still do the wall. They haven't got one, so I use the car park. Tell Wim they have a man who paints the grass. Paints it. With paint."
 
@@ -2338,7 +2362,7 @@ _at the club, if `kid_stayed kid_here round>=11`_
 
 _at the club, if `over round>=1`_
 
-The season's first match under the lights is over, and the ground's empty, and the lights are still on.
+It's late. Everybody's gone home, and the lights are still on.
 
 **Comfort Osei:** Do you know what that costs an hour?
 
@@ -2424,7 +2448,7 @@ Tove hits the drum, once, not very hard.
 
 _at the club, if `champions over round>=1`_
 
-There's a new line in the League's book, and it's yours, and it's only ever been written once.
+There's a new line in the League's book, and it's yours. Mr Pell has used the good ink.
 
 **Juno Baek:** Champions! Of everything! I've run out of roof!
 
