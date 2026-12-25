@@ -80,6 +80,9 @@ func _ready() -> void:
 		## The ground is dark and full. Somebody has a hand on the switch.
 		view.stadium.switch(false)
 		view.sfx.silence()
+		## Everybody takes their place before the clock stops, or the lights would come on over an empty pitch.
+		view._process(0.0)
+		view._broadcast(1.0)
 		view.paused = true
 		view.marker.visible = false
 		view.hud.hint_t = 0.0
@@ -184,7 +187,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif dark > 11.0:
 			dark = 14.0
 		elif closing and lift > 1.2 and lift < 8.0:
-			lift = 1.2
+			lift = 5.6 if lift > 5.6 else 1.2
 
 # --- The last nineteen ----------------------------------------------------
 

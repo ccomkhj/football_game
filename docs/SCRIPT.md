@@ -872,7 +872,7 @@ _at the club, if `kid_here round>=5`_
 
 ### Their Seconds
 
-_before a match, if `kingsmere_next`_
+_before a match, if `captain_plays kingsmere_next`_
 
 Kingsmere's second team has its own kit man. The kit man has his own kit.
 
@@ -1496,15 +1496,17 @@ He gets the gate right on the way out, too.
 
 _after round 4_
 
-_If `captain_plays`:_
+_If `!captain_plays`:_
 
-> **{captain}:** You said you'd ask me when we got to the top. So I'm going to say it before you do.
+> {captain} doesn't play any more, but still comes, every match, an hour early, and stands behind this goal.
+
+_If `promised`:_
+
+> **{captain}:** I said, ask me when we get to the top. You haven't asked. You've just been standing near me a lot.
 
 _Otherwise:_
 
-> {captain} doesn't play any more, but still comes, every match, an hour early, and stands behind this goal.
->
-> **{captain}:** You said you'd ask me when we got to the top. You never did. So I'm going to say it.
+> **{captain}:** There's a thing I've never told you, boss. I nearly did once, on a coach.
 
 {captain} is holding a kit bag. It isn't this season's. It isn't any season's you recognise.
 
@@ -1958,7 +1960,7 @@ He's kept the one beam. He's sanded round the pencil, and left the pencil.
 
 ### The Wrong Way
 
-_at the club, if `relegated`_
+_at the club, if `relegated seen:eleven`_
 
 Nobody makes a cake for going down.
 
@@ -2019,7 +2021,7 @@ The pitch has been levelled. Wim walks the whole of it, very slowly, in his sock
 
 ### Lucky Socks
 
-_at the club, if `winning>=4`_
+_at the club, if `captain_plays winning>=4`_
 
 There's a pair of socks on the counter, standing up by themselves.
 
@@ -2088,7 +2090,7 @@ She's humming. You decide not to mention it.
 
 ### Seven Buckets
 
-_at the club, if `lost behind>=3`_
+_at the club, if `captain_plays lost behind>=3`_
 
 **{captain}:** I've told them to forget it. Then I've told them to remember it. I think I've confused the back four.
 
@@ -2206,7 +2208,7 @@ There are thirty small shirts on the line, in order of size, like something seen
 
 ### The Machine
 
-_at the club, if `training>=3`_
+_at the club, if `captain_plays training>=3`_
 
 **{captain}:** Have you been in the new gym, boss? There's a machine where you run and you don't go anywhere.
 
@@ -2218,7 +2220,7 @@ _at the club, if `training>=3`_
 
 **You can say:** Is it helping?
 
-> **{captain}:** I did the stairs to my flat this morning without holding on to the rail. First time since I was thirty.
+> **{captain}:** I did the stairs to my flat this morning without holding on to the rail. First time since I was twenty.
 >
 > **{captain}:** I went back down and did it again.
 

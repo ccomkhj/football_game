@@ -152,8 +152,8 @@ comfort: Thirty at sixty degrees. The rest at forty. Thursday. That'll be a hund
 gus: Right.
 gus: ...Right!
 comfort: In advance. And I'll give you a receipt.
-And then Gus Marlow does cry, all over the tablecloths. She lets him. They're going in the wash anyway.
 @ trust town 1
+And then Gus Marlow does cry, all over the tablecloths. She lets him. They're going in the wash anyway.
 """},
 
 {"id": "pencil", "name": "The Pencil", "set": "shed", "cast": ["wim"], "round": 9, "text": """

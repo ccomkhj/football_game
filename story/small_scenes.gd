@@ -24,7 +24,7 @@ wim: That's all of it, then.
 He's kept the one beam. He's sanded round the pencil, and left the pencil.
 wim: The new one's good for anybody. I read the drawings. I read them twice. I rang the man up.
 """},
-{"id": "relegated", "name": "The Wrong Way", "set": "touch", "cast": ["wim", "tove"], "now": true, "if": "relegated", "text": """
+{"id": "relegated", "name": "The Wrong Way", "set": "touch", "cast": ["wim", "tove"], "now": true, "if": "relegated seen:eleven", "text": """
 Nobody makes a cake for going down.
 tove: We did talk about it. We couldn't agree on the shape.
 wim: I've seen this ground go quiet, and this isn't it. That was quiet. This is just a bad year.
@@ -53,7 +53,7 @@ wim: Many a good striker's gone home and thought about that dip.
 ? It's better now, though?
 	wim: Oh, it's better. The ball goes where you kick it. Some of them aren't going to like that.
 """},
-{"id": "socks_luck", "name": "Lucky Socks", "set": "wash", "cast": ["comfort", "captain"], "if": "winning>=4", "text": """
+{"id": "socks_luck", "name": "Lucky Socks", "set": "wash", "cast": ["comfort", "captain"], "if": "captain_plays winning>=4", "text": """
 There's a pair of socks on the counter, standing up by themselves.
 captain: I wore them for the first win. I can't wash them now, can I? We'd lose.
 comfort: Four matches.
@@ -86,7 +86,7 @@ comfort: This isn't playing football. This is somebody sitting down in the mud a
 	comfort: You will not. I'll need the good powder, that's all. {gf} goals. Honestly.
 She's humming. You decide not to mention it.
 """},
-{"id": "flat", "name": "Seven Buckets", "set": "touch", "cast": ["captain"], "if": "lost behind>=3", "text": """
+{"id": "flat", "name": "Seven Buckets", "set": "touch", "cast": ["captain"], "if": "captain_plays lost behind>=3", "text": """
 captain: I've told them to forget it. Then I've told them to remember it. I think I've confused the back four.
 captain: You know when you're bailing out a boat, and you think, seven more buckets and that's it? And it isn't?
 ? And then what?
@@ -142,13 +142,13 @@ comfort: The youth team. I've sewn their names in. Every one of them has already
 ? How many of them can play?
 	comfort: I've no idea. But they've all got a clean collar, and somebody knows what they're called. I'd call that a start.
 """},
-{"id": "running_nowhere", "name": "The Machine", "set": "touch", "cast": ["captain"], "if": "training>=3", "text": """
+{"id": "running_nowhere", "name": "The Machine", "set": "touch", "cast": ["captain"], "if": "captain_plays training>=3", "text": """
 captain: Have you been in the new gym, boss? There's a machine where you run and you don't go anywhere.
 captain: And there's a woman with a clipboard who asked me what I ate on Tuesday. And then she wrote it down. And then she looked at it.
 ? What did you eat on Tuesday?
 	captain: That's between me and the clipboard.
 ? Is it helping?
-	captain: I did the stairs to my flat this morning without holding on to the rail. First time since I was thirty.
+	captain: I did the stairs to my flat this morning without holding on to the rail. First time since I was twenty.
 	captain: I went back down and did it again.
 """},
 {"id": "compliment", "name": "A Compliment", "set": "touch", "cast": ["wim"], "if": "pitch>=5", "text": """

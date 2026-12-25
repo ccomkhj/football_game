@@ -119,9 +119,9 @@ gus: So they got turned off.
 gus: There was a switch room under the old stand. Always locked. I know because I tried the door, when I was a lad. We all did.
 gus: So who had a key?
 He opens his mouth to answer himself. You watch him get there, and not like it, and shut it again.
+@ trust town 1
 gus: I've got to see to the barrel.
 He hasn't said he was wrong about Ebenezer Osei. You've noticed. So, you think, has he.
-@ trust town 1
 """},
 
 {"id": "bugle", "name": "Regulation 31", "set": "registry", "cast": ["pell"], "round": 10, "text": """

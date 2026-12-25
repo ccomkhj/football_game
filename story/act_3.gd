@@ -29,12 +29,12 @@ Then there are fourteen seconds of nothing at all, and the tape runs out.
 @ fact tape
 juno: Crack. Clunk. Dark. In that order. A power cut doesn't go clunk. That's a hand on a switch.
 juno: Somebody turned those lights off. On purpose. With nineteen minutes to go and three thousand people in the ground.
+@ trust juno 1
 ? What's the crack?
 	juno: I don't know! I've got a list, and it's at the top, and it's underlined!
 ? Who else has heard this?
 	juno: Dennis. Me. You.
 	juno: I rang him. He's in Fairhaven now. He said he'd rather not think about the crack. He said he'd felt it in his feet.
-@ trust juno 1
 """},
 
 {"id": "two_keys", "name": "Two Keys", "set": "wash", "cast": ["comfort", "juno"], "round": 3, "text": """
@@ -65,7 +65,7 @@ You all find you're looking out of the window. Across the road, through the open
 comfort: I'd like it to have been a stranger. I've thought about it a good deal. I'd really like it to have been a stranger.
 """},
 
-{"id": "offer", "name": "The Good Cup", "set": "touch", "cast": ["kid"], "if": "kid_here round>=5", "text": """
+{"id": "offer", "name": "The Good Cup", "set": "touch", "cast": ["kid"], "if": "kid_here round>=5", "late": "kid_here !seen:marble", "text": """
 {kid} is at the wall at seven in the morning, which is normal, and isn't kicking anything, which isn't.
 kid: A man from Kingsmere came round. He had a folder. My mum gave him the good cup.
 kid: They've got nine pitches. They've got a person whose whole job is sleep.
@@ -91,7 +91,7 @@ kid: I said I'd ask you first.
 	The ball starts up against the wall again before you've reached the gate. Left foot. Sorry. Left foot.
 """},
 
-{"id": "seconds", "name": "Their Seconds", "set": "touch", "cast": ["captain"], "moment": "kickoff", "if": "kingsmere_next", "text": """
+{"id": "seconds", "name": "Their Seconds", "set": "touch", "cast": ["captain"], "moment": "kickoff", "if": "captain_plays kingsmere_next", "text": """
 Kingsmere's second team has its own kit man. The kit man has his own kit.
 captain: Everybody's gone quiet, boss. You, Comfort. Wim's gone quiet, and he was starting from low.
 ? What was it like at your end, {captain}? When it went dark?
@@ -99,6 +99,7 @@ captain: Everybody's gone quiet, boss. You, Comfort. Wim's gone quiet, and he wa
 	{captain} looks down the pitch towards the scoreboard, and then at the floor.
 	captain: I do want to tell you something about that. I just want to say it right. I've only got one go at it.
 	captain: Ask me when we get to the top.
+	@ flag promised yes
 ? Never mind that. Let's just play.
 	captain: Best idea anybody's had all week.
 captain: Come on. That's the shirt.

@@ -11,8 +11,15 @@ var centred := false ## keep the ground in the middle, with no menu beside it
 var autoplay := false
 var half_seconds := 180.0
 var hub_tab := "Match"
+var leave := Callable() ## the way out of a match played again from the Story tab
 
 func _ready() -> void:
+	## A gamepad can press every button, too. Start pauses.
+	for pad: Array in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_START]]:
+		var press := InputEventJoypadButton.new()
+		press.button_index = pad[1]
+		press.device = -1
+		InputMap.action_add_event(pad[0], press)
 	get_window().title = "Hometown"
 	add_child(ui)
 	club = Club.load_from(save_path)
@@ -59,6 +66,7 @@ func _set_world(next: Node3D) -> void:
 	if world != null:
 		world.queue_free()
 	world = next
+	leave = Callable()
 	orbit_cam = null
 	add_child(world)
 
@@ -135,7 +143,8 @@ func open_hub() -> void:
 		if ending:
 			play_last_nineteen(open_hub)
 		else:
-			play_last_night(func(_n: Dictionary) -> void: open_hub()))
+			play_last_night(func(_n: Dictionary) -> void: open_hub())
+		leave = open_hub)
 	hub.reread.connect(func(id: String) -> void: tell(Story.find(id), open_hub, true))
 	hub.tab = hub_tab
 	hub.tab_changed.connect(func(t: String) -> void: hub_tab = t)
@@ -238,7 +247,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	view.paused = true
 	if view.sim.half_seconds != half_seconds: ## the last night cannot be forfeited
-		_show(Screens.pause_menu(resume, Callable()))
+		_show(Screens.pause_menu(resume, leave, "Back to the club"))
 		return
 	_show(Screens.pause_menu(resume, func() -> void:
 		view.over = true

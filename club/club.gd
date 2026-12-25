@@ -111,7 +111,9 @@ func rating() -> int:
 	return roundi(total / 11.0)
 
 func opponent_sheet(index: int) -> TeamSheet:
-	var c := league.clubs[index]
+	return _sheet_of(league.clubs[index], league.division)
+
+func _sheet_of(c: Dictionary, division: int) -> TeamSheet:
 	var s := TeamSheet.new()
 	s.name = c.name
 	s.shirt = Color(c.shirt)
@@ -130,13 +132,12 @@ func opponent_sheet(index: int) -> TeamSheet:
 		p.hair = rng.randi() % 5
 		fill_attrs(p, rng, c.level)
 		s.cards.append(p)
-	_add_old_friend(s, league.division)
+	_add_old_friend(s, division)
 	return s
 
-## Kingsmere's first team, for the last nineteen minutes.
+## Kingsmere's first team, for the last nineteen minutes. You can play them again from any division.
 func rival_sheet() -> TeamSheet:
-	assert(league.clubs[League.RIVAL_AT].name == League.RIVAL[1])
-	return opponent_sheet(League.RIVAL_AT)
+	return _sheet_of(League.rival(1), 1)
 
 ## If you let your first academy player go to Kingsmere, that is who you meet there: the same person, a little better every season.
 func _add_old_friend(s: TeamSheet, division: int) -> void:
@@ -150,7 +151,7 @@ func _add_old_friend(s: TeamSheet, division: int) -> void:
 			s.cards[i] = kid
 			return
 
-## A player leaves the club. The academy covers the gap if the squad would be short.
+## A player leaves the club. The academy covers the gap if the squad would be short. The rest of your eleven stays as you picked it.
 func release(id: int) -> void:
 	var gone := player(id)
 	squad.erase(gone)
@@ -158,7 +159,12 @@ func release(id: int) -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("%s/release/%d" % [name, id])
 		squad.append(_new_player(rng, gone.role, 40.0 + levels.academy * 4.0, 18, Facilities.potential_floor(levels.academy)))
-	pick_best()
+	var slot := lineup.find(id)
+	if slot < 0:
+		return
+	var spare := squad.filter(func(q: PlayerCard) -> bool: return q.role == gone.role and not q.id in lineup)
+	spare.sort_custom(func(a: PlayerCard, b: PlayerCard) -> bool: return a.overall() > b.overall())
+	lineup[slot] = spare[0].id
 
 static func _too_close(a: Color, b: Color) -> bool:
 	return Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length() < 0.55

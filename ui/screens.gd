@@ -150,13 +150,13 @@ static func season_end(club: Club, done: Callable) -> Control:
 		c.add_child(UiKit.button("Sign", func() -> void: done.call(i), true))
 	return made[0]
 
-static func pause_menu(resume: Callable, quit: Callable) -> Control:
+static func pause_menu(resume: Callable, quit: Callable, quit_text := "Forfeit match, 0-3") -> Control:
 	var made := _centre(420)
 	var v: VBoxContainer = made[1]
 	v.add_child(UiKit.label("Paused", 34, UiKit.CHALK, 800))
 	var b := UiKit.button("Resume", resume, true, 20)
 	v.add_child(b)
 	if quit.is_valid():
-		v.add_child(UiKit.button("Forfeit match, 0-3", quit))
+		v.add_child(UiKit.button(quit_text, quit))
 	UiKit.focus(b)
 	return made[0]

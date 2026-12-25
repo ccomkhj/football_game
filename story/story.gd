@@ -65,14 +65,17 @@ func next(moment: String, club: Club) -> Dictionary:
 
 ## A scene that answers something you have just done, such as building a stand.
 func urgent(club: Club) -> Dictionary:
+	if not "key" in seen: ## you have not met anybody yet
+		return {}
 	for s: Dictionary in SmallScenes.SCENES:
 		if s.has("now") and not s.id in seen and holds(s["if"], club):
 			return s
 	return {}
 
-## True once the club has climbed past the division this scene belongs to. Nothing is skipped: it plays at the next visit.
+## True once the club has climbed past the division this scene belongs to. The main scenes are never skipped: they play at the next
+## visit. Others can play late too, if they say when with `late`.
 func _late(s: Dictionary) -> bool:
-	return s.has("round") and reached < League.LOWEST + 1 - act_of(s.id)
+	return (s.has("round") or s.has("late")) and reached < League.LOWEST + 1 - act_of(s.id)
 
 func _moment(s: Dictionary) -> String:
 	return "club" if _late(s) else s.get("moment", "club")
@@ -82,7 +85,7 @@ func _due(s: Dictionary, club: Club) -> bool:
 	if act > 1 and not ENDS[act - 2] in seen:
 		return false
 	if _late(s):
-		return true
+		return holds(s.get("late", ""), club)
 	return club.league.division == League.LOWEST + 1 - act and club.league.round_no >= s.get("round", 0) and holds(s.get("if", ""), club)
 
 ## The last scene of each act. The next act opens once it has played.
@@ -226,14 +229,14 @@ func _bind(club: Club) -> void:
 		var best: PlayerCard
 		for id in club.lineup:
 			var p := club.player(id)
-			if p.role != "GK" and p.age <= 29 and (best == null or p.age > best.age):
+			if p.role != "GK" and not p.homegrown and p.age <= 29 and (best == null or p.age > best.age):
 				best = p
 		if best == null:
 			best = club.player(club.lineup[5])
 		people.captain = best.to_dict()
 	if not people.has("kid"):
 		for p in club.squad:
-			if p.homegrown:
+			if p.homegrown and p.id != int(people.captain.id):
 				people.kid = p.to_dict()
 				break
 

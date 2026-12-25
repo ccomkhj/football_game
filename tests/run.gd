@@ -298,6 +298,8 @@ func _story() -> void:
 				check(false, "%s has a face for %s" % [s.id, who])
 		var words: Array[String] = [s.get("if", "")]
 		_scan(Screenplay.parse(s.text), s, set_flags, facts, words)
+		if _ends_on_a_note(Screenplay.parse(s.text)):
+			check(false, "%s: nobody sees a note that slides in as the scene closes" % s.id)
 		for w in " ".join(words).split(" ", false):
 			used_flags[w.trim_prefix("!").split("=")[0].trim_suffix(">")] = true
 		if not StoryStage.SETS.has(s["set"]):
@@ -362,6 +364,43 @@ func _story() -> void:
 	check(c.player(kid) == null and c.lineup.size() == 11, "a player who leaves is replaced")
 	c.league = League.start(9, 1, c.name, c.shirt)
 	check(c.opponent_sheet(League.RIVAL_AT).cards.any(func(p: PlayerCard) -> bool: return p.id == kid), "and turns up in Kingsmere's first team")
+
+	c = Club.found("Test Town", "c8102e")
+	c.set_slot(2, c.squad.filter(func(p: PlayerCard) -> bool: return p.role == "DF" and not p.id in c.lineup)[0].id)
+	var picked := c.lineup.duplicate()
+	c.release(c.squad.filter(func(p: PlayerCard) -> bool: return not p.id in c.lineup)[0].id)
+	check(c.lineup == picked, "when somebody leaves from the bench, your eleven stays")
+	c.release(picked[4])
+	check(range(11).all(func(i: int) -> bool: return (c.lineup[i] == picked[i]) != (i == 4)), "and when a starter leaves, only that place changes")
+
+	## A long save from before the story: the academy player has become the oldest.
+	c = Club.found("Test Town", "c8102e")
+	for p in c.squad:
+		p.age = 22
+	c.player(c.lineup[3]).age = 28
+	c.player(c.lineup[3]).homegrown = true
+	c.levels.stadium = 3
+	check(c.story.next("club", c).id == "key", "you meet Wim before he talks about the stand")
+	check(int(c.story.people.captain.id) != int(c.story.people.kid.id), "the captain and the academy player are two people")
+
+	## Past Division 3 before the story began: the letter from Kingsmere still comes.
+	c.league = League.start(9, 2, c.name, c.shirt)
+	log.clear()
+	_career(c, 3, first, win, log, lines)
+	check("offer" in log, "the choice about the academy player is not lost: %s" % str(log.slice(0, 40)))
+
+## True if any way through these steps ends on something shown in the corner.
+func _ends_on_a_note(steps: Array) -> bool:
+	for i in range(steps.size() - 1, -1, -1):
+		var s: Dictionary = steps[i]
+		match s.type:
+			"line": return false
+			"ask": return s.options.any(func(o: Dictionary) -> bool: return _ends_on_a_note(o.steps))
+			"if": return _ends_on_a_note(s.steps) or _ends_on_a_note(s.other)
+			"do":
+				if s.words[0] in ["cash", "fans", "trust", "fact"]:
+					return true
+	return false
 
 func _scan(steps: Array, scene: Dictionary, set_flags: Dictionary, facts: Dictionary, words: Array[String]) -> void:
 	for s: Dictionary in steps:
@@ -440,6 +479,17 @@ func _night() -> void:
 	v.add_child(night)
 	night.set_physics_process(false)
 	check(v.paused and v.stadium.beams.all(func(b: Light3D) -> bool: return not b.visible), "it starts in the dark")
+	var places := {}
+	for f in v.figures:
+		places[f.position.snapped(Vector3.ONE * 0.1)] = true
+	check(places.size() > 18, "with everybody in their place")
+	_run(v, night, func() -> bool: return night.lift < 7.0, 20.0)
+	var s_key := InputEventKey.new()
+	s_key.physical_keycode = KEY_S
+	s_key.pressed = true
+	night._unhandled_input(s_key)
+	_run(v, night, func() -> bool: return v.hud.caption == "lift", 0.5)
+	check(v.hud.caption == "lift", "S goes on to who lifts the switch")
 	_run(v, night, func() -> bool: return not v.paused, 20.0)
 	check(v.stadium.beams.any(func(b: Light3D) -> bool: return b.visible), "then somebody lifts the switch")
 	took = _run(v, night, func() -> bool: return v.over, 480.0)
@@ -580,5 +630,23 @@ func _flow() -> void:
 	check(log.count("ending") == 1 and log.find("eve") < log.find("ending") and log.find("ending") < log.find("whistle") and log.find("whistle") < log.find("monday") and log.find("monday") < log.find("season"),
 		"eve, the last nineteen, the whistle, Monday, then the summer")
 	check(main.club.story.over(), "and the match is finished")
+
+	main.club.league = League.start(30, 2, main.club.name, main.club.shirt)
+	main.open_hub()
+	(main.ui.get_children().back() as Hub).replay.emit(true)
+	await process_frame
+	check(main.world is MatchView and main.world.sim.sheets[1].name == "Kingsmere", "the last nineteen can be played again from any division")
+	main.world.hud.bare = false
+	var esc := InputEventAction.new()
+	esc.action = "ui_cancel"
+	esc.pressed = true
+	main.world.paused = false
+	main._unhandled_input(esc)
+	var back: Array = main.ui.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Back to the club")
+	check(back.size() == 1, "and left again")
+	if back.size() == 1:
+		back[0].pressed.emit()
+		await process_frame
+		check(main.ui.get_children().any(func(n: Node) -> bool: return n is Hub), "back to the club")
 	main.free()
 	DirAccess.remove_absolute(path)

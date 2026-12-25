@@ -26,17 +26,18 @@ holt: I've spoken to my board. I can sign it over to you. The title. There's a f
 	you: Then we'd better play.
 if treasurer
 	On his way past the officers' board he stops. TREASURER, C. OSEI. He takes his hat off to it, and puts it back on.
+@ trust town 1
 holt: You'll be getting my strongest side. I want that understood. I'm not sending you anybody's thirds.
 He gets the gate right on the way out, too.
-@ trust town 1
 """},
 
 {"id": "net", "name": "The Side Netting", "set": "board", "cast": ["captain"], "round": 4, "text": """
-if captain_plays
-	captain: You said you'd ask me when we got to the top. So I'm going to say it before you do.
-else
+if !captain_plays
 	{captain} doesn't play any more, but still comes, every match, an hour early, and stands behind this goal.
-	captain: You said you'd ask me when we got to the top. You never did. So I'm going to say it.
+if promised
+	captain: I said, ask me when we get to the top. You haven't asked. You've just been standing near me a lot.
+else
+	captain: There's a thing I've never told you, boss. I nearly did once, on a coach.
 {captain} is holding a kit bag. It isn't this season's. It isn't any season's you recognise.
 captain: I was {captain_then}. I was behind this goal. This one here.
 if flight
@@ -164,9 +165,9 @@ comfort: All those Sundays. And the one man who saw him do it was four streets a
 ? He hoped somebody would read it out.
 	comfort: He hoped somebody would do it for him. Again.
 	comfort: I'll read it. On the night. And I'll do the voices.
+@ trust comfort 1
 She folds it along its old folds, and opens the ledger, and puts it in at page sixty.
 comfort: There. That's where he'd got to.
-@ trust comfort 1
 """},
 
 {"id": "eve", "name": "One Night in May", "set": "centre", "cast": ["pell", "comfort", "wim", "captain", "juno", "tove"], "round": 14, "moment": "summer", "text": """

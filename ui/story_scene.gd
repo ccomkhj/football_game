@@ -238,9 +238,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		accept_event()
 		skip()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if not play.asked.is_empty() and event.keycode >= KEY_1 and event.keycode < KEY_1 + play.asked.size():
+		var first := KEY_KP_1 if event.keycode >= KEY_KP_0 and event.keycode <= KEY_KP_9 else KEY_1
+		if not play.asked.is_empty() and event.keycode >= first and event.keycode < first + play.asked.size():
 			accept_event()
-			_choose(event.keycode - KEY_1)
+			_choose(event.keycode - first)
 		elif event.physical_keycode == KEY_S or event.is_action("ui_accept"):
 			accept_event()
 			advance()

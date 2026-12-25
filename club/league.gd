@@ -27,7 +27,7 @@ static func start(season_no: int, div: int, club_name: String, shirt: String) ->
 	l.clubs.append(_entry(club_name, shirt, 0.0))
 	while l.clubs.size() < SIZE:
 		if l.clubs.size() == RIVAL_AT and RIVAL.has(div):
-			l.clubs.append(_entry(RIVAL[div], RIVAL_SHIRT, LEVEL[div] + 4.5))
+			l.clubs.append(rival(div))
 			continue
 		var town: String = towns.pop_at(rng.randi() % towns.size())
 		if club_name.begins_with(town):
@@ -39,6 +39,10 @@ static func start(season_no: int, div: int, club_name: String, shirt: String) ->
 		l.clubs.append(_entry(town + " " + Names.SUFFIX[rng.randi() % Names.SUFFIX.size()],
 			Names.KITS[rng.randi() % Names.KITS.size()], LEVEL[div] + spread))
 	return l
+
+## Kingsmere's team in a division, before a ball is kicked.
+static func rival(div: int) -> Dictionary:
+	return _entry(RIVAL[div], RIVAL_SHIRT, LEVEL[div] + 4.5)
 
 static func _entry(name: String, shirt: String, level: float) -> Dictionary:
 	return {"name": name, "shirt": shirt, "level": level, "p": 0, "w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0, "pts": 0, "form": []}
