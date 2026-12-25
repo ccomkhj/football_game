@@ -118,7 +118,7 @@ func _town(dt: float) -> void:
 			honk_in = randf_range(GOOSE_EVERY[0], GOOSE_EVERY[1])
 			stadium.linesman.honk()
 			sfx.hit("honk", 0.7)
-			if radio != null and radio.since > 6.0:
+			if radio != null and radio.since > 6.0 and randf() < 0.5:
 				_say("goose")
 	if live_board:
 		var now := [sim.score[0], sim.score[1], mini(int(sim.clock), 90)]
