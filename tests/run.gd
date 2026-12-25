@@ -1,6 +1,6 @@
 extends SceneTree
 ## Behaviour tests. godot --headless --path . -s tests/run.gd -- <group>
-## Groups: response, rules, club, human. tests/run.sh runs them all in parallel.
+## Groups: response, rules, club, human, story. tests/run.sh runs them all in parallel.
 var failed := 0
 
 func check(ok: bool, what: String) -> void:
@@ -237,3 +237,152 @@ func _human() -> void:
 	check(done == 4, "every match with a human reaches full time")
 	check(passes > 40, "a human can string passes together")
 	check(shots >= 8, "a human can create shots")
+
+# --- Story ----------------------------------------------------------------
+
+## Read a scene to its end, always picking the option `pick` chooses. Returns every line shown.
+func _read(c: Club, scene: Dictionary, pick: Callable) -> Array[String]:
+	var play := Screenplay.new(c, scene.text)
+	var lines: Array[String] = []
+	while true:
+		var step := play.next()
+		match step.type:
+			"end": break
+			"ask": play.choose(pick.call(step.options.size()))
+			"line", "note": lines.append(step.text)
+	c.story.finish(scene.id, c)
+	return lines
+
+func _visit(c: Club, moment: String, pick: Callable, log: Array[String], lines: Array[String]) -> void:
+	var scene := c.story.next(moment, c)
+	while not scene.is_empty():
+		log.append(scene.id)
+		lines.append_array(_read(c, scene, pick))
+		scene = Story.find(scene["then"]) if scene.has("then") else {}
+
+## Play whole seasons without the matches. `score` gives [goals for, goals against] for each round.
+func _career(c: Club, seasons: int, pick: Callable, score: Callable, log: Array[String], lines: Array[String]) -> void:
+	for n in seasons:
+		_visit(c, "club", pick, log, lines)
+		while not c.league.finished():
+			_visit(c, "kickoff", pick, log, lines)
+			var home: bool = c.league.my_fixture()[0] == 0
+			var got: Array = score.call(c)
+			var foe := Story.foe(c)
+			var r := _play(c, got[0], got[1])
+			var report := c.apply_result(r)
+			c.story.after_match(c, {"gf": got[0], "ga": got[1], "home": home, "foe": foe, "crowd": report.crowd})
+			if not c.league.finished():
+				_visit(c, "club", pick, log, lines)
+		_visit(c, "summer", pick, log, lines)
+		if "eve" in c.story.seen and not c.story.over():
+			c.story.settle({"home": 2, "away": 1})
+			_visit(c, "whistle", pick, log, lines)
+			_visit(c, "whistle", pick, log, lines)
+		c.finish_season(0)
+
+func _story() -> void:
+	## What is written.
+	var ids := {}
+	var set_flags := {}
+	var used_flags := {}
+	var facts := {}
+	for s: Dictionary in Story.scenes() + SmallScenes.SCENES:
+		if ids.has(s.id):
+			check(false, "scene id %s is used once" % s.id)
+		ids[s.id] = true
+		for who: String in s.cast:
+			if not Cast.PEOPLE.has(who):
+				check(false, "%s has a face for %s" % [s.id, who])
+		var words: Array[String] = [s.get("if", "")]
+		_scan(Screenplay.parse(s.text), s, set_flags, facts, words)
+		for w in " ".join(words).split(" ", false):
+			used_flags[w.trim_prefix("!").split("=")[0].trim_suffix(">")] = true
+		if not StoryStage.SETS.has(s["set"]):
+			check(false, "%s has a place called %s" % [s.id, s["set"]])
+	check(facts.size() == Facts.ALL.size(), "every fact in the notebook is found in some scene, %d of %d" % [facts.size(), Facts.ALL.size()])
+	var forgotten := set_flags.keys().filter(func(f: String) -> bool: return not used_flags.has(f) and not f in Story.SHOWN)
+	check(forgotten.is_empty(), "every choice comes back later %s" % str(forgotten))
+
+	## The quickest way through: five promotions.
+	var win := func(c: Club) -> Array: return [2, 0]
+	for option in 3:
+		var pick := func(n: int) -> int: return mini(option, n - 1)
+		var c := Club.found("Test Town", "c8102e")
+		var log: Array[String] = []
+		var lines: Array[String] = []
+		_career(c, 5, pick, win, log, lines)
+		var main := log.filter(func(id: String) -> bool: return Story.act_of(id) > 0)
+		var order := Story.scenes().map(func(s: Dictionary) -> String: return s.id)
+		order = order.filter(func(id: String) -> bool: return id in main)
+		var must := Story.scenes().filter(func(s: Dictionary) -> bool: return s.has("round"))
+		check(must.all(func(s: Dictionary) -> bool: return s.id in main), "option %d: five promotions play every main scene, %d of %d%s" % [option + 1,
+			must.filter(func(s: Dictionary) -> bool: return s.id in main).size(), must.size(), str(must.filter(func(s: Dictionary) -> bool: return not s.id in main).map(func(s: Dictionary) -> String: return s.id))])
+		check(main == order, "in the order they are written")
+		check(not lines.any(func(l: String) -> bool: return "{" in l or "}" in l), "with every name filled in")
+		check(c.story.facts.size() == Facts.ALL.size(), "and the whole notebook filled")
+		var path := "user://test_story_%d.json" % option
+		c.save(path)
+		check(JSON.stringify(Club.load_from(path).to_dict()) == JSON.stringify(c.to_dict()), "and saving keeps the story")
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+	## Slower ways through.
+	var first := func(_n: int) -> int: return 0
+	var up_and_down := func(c: Club) -> Array:
+		var win_it: bool = (c.league.season % 3) != 1
+		return [3, 0] if win_it else ([1, 1] if c.league.round_no % 2 else [0, 1])
+	var c := Club.found("Slow Town", "0b3d91")
+	var log: Array[String] = []
+	var lines: Array[String] = []
+	_career(c, 12, first, up_and_down, log, lines)
+	check("monday" in log, "a club that sometimes stands still or goes down still reaches the end")
+	check(log.size() == c.story.seen.size(), "and no scene plays twice")
+	check(log.filter(func(id: String) -> bool: return Story.act_of(id) == 0).size() >= 10, "with small scenes on the way: %d" % log.filter(func(id: String) -> bool: return Story.act_of(id) == 0).size())
+
+	c = Club.found("Old Save", "c8102e")
+	for i in 3:
+		while not c.league.finished():
+			c.apply_result(_play(c, 3, 0))
+		c.finish_season(0)
+	var d := c.to_dict()
+	d.erase("story")
+	c = Club.from_dict(JSON.parse_string(JSON.stringify(d)))
+	log.clear()
+	_career(c, 4, first, win, log, lines)
+	check(log[0] == "key" and "monday" in log, "a save from before the story starts it from the beginning and can finish it")
+
+	c = Club.found("Test Town", "c8102e")
+	c.story.flags.sold_kid = "yes"
+	c.squad[17].homegrown = true
+	c.story.next("club", c)
+	var kid := c.squad[17].id
+	c.release(kid)
+	check(c.player(kid) == null and c.lineup.size() == 11, "a player who leaves is replaced")
+	c.league = League.start(9, 1, c.name, c.shirt)
+	check(c.opponent_sheet(League.RIVAL_AT).cards.any(func(p: PlayerCard) -> bool: return p.id == kid), "and turns up in Kingsmere's first team")
+
+func _scan(steps: Array, scene: Dictionary, set_flags: Dictionary, facts: Dictionary, words: Array[String]) -> void:
+	for s: Dictionary in steps:
+		match s.type:
+			"line":
+				if s.text.length() > 330:
+					check(false, "%s: a line fits the box: %s" % [scene.id, s.text])
+				if s.who != "" and s.who != "you" and not s.who in scene.cast:
+					check(false, "%s: %s speaks but is not there" % [scene.id, s.who])
+				var cut: int = s.text.find(": ")
+				if s.who == "" and cut > 0 and cut < 9 and not " " in s.text.left(cut):
+					check(false, "%s: who is speaking? %s" % [scene.id, s.text])
+			"ask":
+				if s.options.size() < 2:
+					check(false, "%s: a choice has at least two options" % scene.id)
+				for o: Dictionary in s.options:
+					_scan(o.steps, scene, set_flags, facts, words)
+			"if":
+				words.append(s.test)
+				_scan(s.steps, scene, set_flags, facts, words)
+				_scan(s.other, scene, set_flags, facts, words)
+			"do":
+				if s.words[0] == "flag":
+					set_flags[s.words[1]] = true
+				if s.words[0] == "fact":
+					facts[s.words[1]] = true

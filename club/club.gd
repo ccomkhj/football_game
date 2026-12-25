@@ -16,6 +16,7 @@ var league: League
 var prospects: Array[PlayerCard] = [] ## waiting for a choice at the end of a season
 var next_id := 1
 var history: Array[Dictionary] = []
+var story := Story.new()
 
 static func found(club_name: String, shirt_hex: String) -> Club:
 	assert(club_name.strip_edges() != "")
@@ -28,7 +29,11 @@ static func found(club_name: String, shirt_hex: String) -> Club:
 		for i in SQUAD_SHAPE[role]:
 			c.squad.append(c._new_player(rng, role, rng.randf_range(44.0, 52.0), rng.randi_range(18, 31), rng.randi_range(54, 72)))
 	c.league = League.start(1, League.LOWEST, c.name, c.shirt)
+	## One of the outfield players was a ball boy on the night the lights went out, so somebody has to be old enough.
+	c.squad[4].age = 29
 	c.pick_best()
+	if not c.squad[4].id in c.lineup:
+		c.set_slot(2, c.squad[4].id)
 	return c
 
 func _new_player(rng: RandomNumberGenerator, role: String, level: float, age: int, potential: int) -> PlayerCard:
@@ -93,6 +98,12 @@ func sheet() -> TeamSheet:
 		s.cards.append(player(id))
 	return s
 
+## What the story has done to your ground. Goes to Stadium.build.
+func look(at_night := false) -> Dictionary:
+	var names := {"osei": "The Osei Stand", "eight": "The Eight Hundred", "both": "The Osei and Rook Stand"}
+	return {"night": at_night, "lamps": story.over(), "goose": true, "stand_name": names.get(story.flags.get("stand", ""), ""),
+		"board": [story.night.home, story.night.away, 71] if not story.over() else [story.ending.home, story.ending.away, 90]}
+
 func rating() -> int:
 	var total := 0
 	for id in lineup:
@@ -119,7 +130,35 @@ func opponent_sheet(index: int) -> TeamSheet:
 		p.hair = rng.randi() % 5
 		fill_attrs(p, rng, c.level)
 		s.cards.append(p)
+	_add_old_friend(s, league.division)
 	return s
+
+## Kingsmere's first team, for the last nineteen minutes.
+func rival_sheet() -> TeamSheet:
+	assert(league.clubs[League.RIVAL_AT].name == League.RIVAL[1])
+	return opponent_sheet(League.RIVAL_AT)
+
+## If you let your first academy player go to Kingsmere, that is who you meet there: the same person, a little better every season.
+func _add_old_friend(s: TeamSheet, division: int) -> void:
+	if not story.flags.has("sold_kid") or s.name != League.RIVAL[1] or division != 1:
+		return
+	var kid := story.card("kid")
+	for i in range(10, -1, -1):
+		if s.cards[i].role == kid.role:
+			kid.number = s.cards[i].number
+			kid.attrs = s.cards[i].attrs
+			s.cards[i] = kid
+			return
+
+## A player leaves the club. The academy covers the gap if the squad would be short.
+func release(id: int) -> void:
+	var gone := player(id)
+	squad.erase(gone)
+	if squad.filter(func(q: PlayerCard) -> bool: return q.role == gone.role).size() < SQUAD_SHAPE[gone.role]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("%s/release/%d" % [name, id])
+		squad.append(_new_player(rng, gone.role, 40.0 + levels.academy * 4.0, 18, Facilities.potential_floor(levels.academy)))
+	pick_best()
 
 static func _too_close(a: Color, b: Color) -> bool:
 	return Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length() < 0.55
@@ -252,7 +291,7 @@ func _sign(p: PlayerCard) -> void:
 # --- Saving -------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": SAVE_VERSION, "name": name, "shirt": shirt, "cash": cash, "fans": fans, "levels": levels.duplicate(),
+	return {"version": SAVE_VERSION, "story": story.to_dict(), "name": name, "shirt": shirt, "cash": cash, "fans": fans, "levels": levels.duplicate(),
 		"squad": squad.map(func(p: PlayerCard) -> Dictionary: return p.to_dict()),
 		"prospects": prospects.map(func(p: PlayerCard) -> Dictionary: return p.to_dict()),
 		"lineup": lineup.duplicate(), "league": league.to_dict(), "next_id": next_id, "history": history}
@@ -274,7 +313,9 @@ static func from_dict(d: Dictionary) -> Club:
 	for id: float in d.lineup:
 		c.lineup.append(int(id))
 	c.league = League.from_dict(d.league)
-	c.history.assign(d.history)
+	for h: Dictionary in d.history:
+		c.history.append({"season": int(h.season), "division": int(h.division), "position": int(h.position)})
+	c.story = Story.from_dict(d.get("story", {}))
 	return c
 
 func save(path := "user://club.json") -> void:

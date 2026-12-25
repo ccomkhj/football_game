@@ -23,7 +23,22 @@ var roof_mat := Mesher.paint(Color("c9d0d2"), 0.6)
 var club_mat: StandardMaterial3D
 var flags := RandomNumberGenerator.new()
 
-func build(levels: Dictionary, club_color: Color, away_color: Color, fill: float, club_name: String) -> void:
+## What the story has done to the ground. Every key may be left out.
+var night := false ## dark sky, and the floodlights are the only light
+var lamps := true ## the floodlights work
+var board: Array = [] ## the old scoreboard: home goals, away goals, minute. Empty where there is none
+var goose := false
+var stand_name := ""
+var packed := false ## the old night: people as deep as the lane
+
+var lamp_mat: StandardMaterial3D
+var beams: Array[SpotLight3D] = []
+var plates: Array[Label3D] = []
+var linesman: Goose
+
+func build(levels: Dictionary, club_color: Color, away_color: Color, fill: float, club_name: String, look := {}) -> void:
+	for key: String in look:
+		set(key, look[key])
 	flags.seed = hash(club_name)
 	club_mat = Mesher.paint(club_color, 0.7)
 	add_child(near_side)
@@ -51,6 +66,15 @@ func build(levels: Dictionary, club_color: Color, away_color: Color, fill: float
 	_people(near_side, near_seats, fill, club_color, away_color)
 	if levels.stadium == 1:
 		_standing_fans(fill, club_color, away_color)
+	if not board.is_empty():
+		_scoreboard(levels.stadium)
+	if stand_name != "":
+		_name_stand(plan, stand_name)
+	if goose:
+		linesman = Goose.new()
+		add_child(linesman)
+	if night:
+		switch(lamps)
 
 func excite(amount: float) -> void:
 	crowd_mat.set_shader_parameter("excite", amount)
@@ -62,6 +86,11 @@ func _light(level: int) -> void:
 	sky.ground_horizon_color = Color("d8c3a4")
 	sky.ground_bottom_color = Color("7d8a62")
 	sky.sky_curve = 0.12
+	if night:
+		sky.sky_top_color = Color("050914")
+		sky.sky_horizon_color = Color("1b2a45")
+		sky.ground_horizon_color = Color("141d2e")
+		sky.ground_bottom_color = Color("0a0f18")
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
@@ -82,6 +111,14 @@ func _light(level: int) -> void:
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.05
 	env.adjustment_contrast = 1.06
+	if night:
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color("5b76ad")
+		env.ambient_light_energy = 0.22
+		env.tonemap_exposure = 0.95
+		env.glow_intensity = 0.7
+		env.fog_light_color = Color("16223a")
+		env.fog_density = 0.0012
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -93,6 +130,10 @@ func _light(level: int) -> void:
 	sun.shadow_blur = 1.2
 	sun.directional_shadow_max_distance = 150.0
 	add_child(sun)
+	if night: ## the moon
+		sun.light_color = Color("8fb0f0")
+		sun.light_energy = 0.14
+		return
 	var fill := DirectionalLight3D.new()
 	fill.rotation_degrees = Vector3(-50, -150, 0)
 	fill.light_color = Color("a9c4ff")
@@ -156,7 +197,7 @@ func _rod(a: Vector3, b: Vector3, r: float, mat: Material, parent: Node3D = self
 	i.basis = Basis(side, up, side.cross(up))
 
 func _boards(color: Color, club_name: String, level: int) -> void:
-	var words := [club_name.to_upper(), "MILL LANE BAKERY", "HARBOUR CYCLES", "OUR TOWN, OUR CLUB", "KESTREL COFFEE", "DUNE RADIO"]
+	var words := [club_name.to_upper(), stand_name.to_upper() if stand_name != "" else "MILL LANE BAKERY", "HARBOUR CYCLES", "OUR TOWN, OUR CLUB", "THE WICK", "ROOF RADIO"]
 	var spots: Array = []
 	for i in 6 if level == 1 else 10:
 		spots.append([Vector3(-46.0 + i * (18.4 if level == 1 else 10.2), 0.45, -37.2), 0.0])
@@ -260,22 +301,34 @@ func _person() -> ArrayMesh:
 ## At the smallest ground most people just stand behind the rail.
 func _standing_fans(fill: float, home: Color, away: Color) -> void:
 	var rail: Array[Transform3D] = []
-	for i in 150:
-		var x := -56.0 + i * 0.75
-		if absf(x) > 18.5:
-			rail.append(Transform3D(Basis(), Vector3(x, 0, -39.0 - flags.randf() * 1.5)))
-	_people(self, rail, fill * 0.55, home, away)
+	for deep in 5 if packed else 1:
+		for i in 150:
+			var x := -56.0 + i * 0.75
+			if absf(x) > 18.5:
+				rail.append(Transform3D(Basis(), Vector3(x, 0, -39.0 - deep * 0.9 - flags.randf() * 1.5)))
+	_people(self, rail, 0.95 if packed else fill * 0.55, home, away)
 	for x: float in [-1.0, 1.0]:
 		_rod(Vector3(x * 58, 1.0, -38.4), Vector3(x * 18, 1.0, -38.4), 0.03, steel)
 
 func _floodlights(level: int) -> void:
-	if level >= 4:
-		return
-	var high := 13.0 + level * 4.0
-	var lamp := Mesher.paint(Color("fff6df"))
-	lamp.emission_enabled = true
+	var lamp := Mesher.paint(Color("fff6df") if lamps else Color("8b8f8e"))
+	lamp.emission_enabled = lamps
 	lamp.emission = Color("fff1cf")
-	lamp.emission_energy_multiplier = 2.5
+	lamp.emission_energy_multiplier = 6.0 if night else 2.5
+	lamp_mat = lamp
+	var high := 13.0 + level * 4.0
+	if night:
+		for x: float in [-1.0, 1.0]:
+			for z: float in [-1.0, 1.0]:
+				_beam_of_light(Vector3(x * 62, maxf(high, 26.0), z * 50), Vector3(x * 14, 0, z * 5))
+	if level >= 4:
+		## No pylons left on the big ground. The old lamps sit along the edge of the roof.
+		if night or board.size() > 0:
+			var up := 0.8 + 24 * RISE + (3.2 + 18 * RISE if level == 5 else 0.0) + 4.4
+			var out := -39.5 - (24 * STEP + (18 * STEP - 4.0 if level == 5 else 0.0)) * 0.155 + 1.0
+			for i in 24:
+				Mesher.block(self, Vector3(1.6, 0.7, 0.3), Vector3(-46.0 + i * 4.0, up, out), lamp)
+		return
 	for x: float in [-1.0, 1.0]:
 		for z: float in [-1.0, 1.0]:
 			var parent: Node3D = self if z < 0 else near_side
@@ -292,6 +345,10 @@ func _town(level: int) -> void:
 		walls.append(Mesher.paint(c, 0.95))
 	var trunk := Mesher.paint(Color("5b4330"), 1.0)
 	var leaves: Array[Material] = [Mesher.paint(Color("3f6b34"), 1.0), Mesher.paint(Color("567a35"), 1.0), Mesher.paint(Color("8a7a35"), 1.0)]
+	var window := Mesher.paint(Color("ffcf7a"))
+	window.emission_enabled = true
+	window.emission = Color("ffb452")
+	window.emission_energy_multiplier = 1.4
 	var gable := PrismMesh.new()
 	var crown := SphereMesh.new()
 	crown.radial_segments = 10
@@ -309,8 +366,95 @@ func _town(level: int) -> void:
 			Mesher.block(house, size, Vector3(0, size.y / 2.0, 0), walls[flags.randi() % walls.size()])
 			var top := Mesher.add(house, gable, roof, Vector3(0, size.y + 1.4, 0))
 			top.scale = Vector3(size.x * 1.08, 2.8, size.z * 1.08)
+			if night and i % 3 > 0:
+				for side: float in [-1.0, 1.0]:
+					Mesher.block(house, Vector3(1.1, 1.2, size.z + 0.1), Vector3(side * size.x * 0.24, size.y * 0.45, 0), window)
 		else:
 			var s := flags.randf_range(2.2, 4.4)
 			_rod(at, at + Vector3(0, s, 0), 0.25, trunk)
 			var top := Mesher.add(self, crown, leaves[flags.randi() % 3], at + Vector3(0, s * 1.5, 0))
 			top.scale = Vector3(s * 1.5, s * 1.9, s * 1.5)
+
+func _beam_of_light(from: Vector3, to: Vector3) -> void:
+	var l := SpotLight3D.new()
+	add_child(l)
+	l.look_at_from_position(from, to)
+	l.spot_range = 150.0
+	l.spot_angle = 44.0
+	l.spot_angle_attenuation = 0.6
+	l.spot_attenuation = 0.35
+	l.light_color = Color("fff3dc")
+	l.light_energy = 4.4
+	l.shadow_enabled = from.z > 0.0
+	beams.append(l)
+
+## The switch under the stand.
+func switch(on: bool) -> void:
+	lamps = on
+	for l in beams:
+		l.visible = on
+	lamp_mat.emission_enabled = on
+	lamp_mat.albedo_color = Color("fff6df") if on else Color("6d5a48")
+
+## Total dark, and then, here and there in the stand, people striking matches.
+func strike_match(k: int) -> void:
+	var flame := Mesher.paint(Color("ffdf9a"))
+	flame.emission_enabled = true
+	flame.emission = Color("ffb347")
+	flame.emission_energy_multiplier = 5.0
+	var s := SphereMesh.new()
+	s.radius = 0.09
+	s.height = 0.26
+	var t := seats[(k * 7919) % seats.size()]
+	Mesher.add(self, s, flame, t.origin + Vector3(0.22, 1.05, 0.25)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+## Four plates on four nails. It stands where it always stood until the stands grow past it, and then it goes up on the roof.
+func _scoreboard(level: int) -> void:
+	var b := Node3D.new()
+	b.position = board_at(level)
+	add_child(b)
+	var wood := Mesher.paint(Color("1f3a2c"), 0.9)
+	var frame := Mesher.paint(Color("e9e2cf"), 0.9)
+	Mesher.block(b, Vector3(11.0, 5.0, 0.3), Vector3(0, 0, 0), wood)
+	Mesher.block(b, Vector3(11.4, 0.25, 0.4), Vector3(0, 2.55, 0), frame)
+	Mesher.block(b, Vector3(11.4, 0.25, 0.4), Vector3(0, -2.55, 0), frame)
+	for x: float in [-1.0, 1.0]:
+		Mesher.block(b, Vector3(0.25, 5.3, 0.4), Vector3(x * 5.6, 0, 0), frame)
+		_rod(Vector3(x * 4.4, -b.position.y, -0.35), Vector3(x * 4.4, 0, -0.35), 0.16, steel, b)
+	_board_text(b, "TALLOW LANE", 1.75, 0.0, 0.011, Color("e9e2cf"))
+	for part: Array in [["HOME", -3.6], ["AWAY", 0.0], ["MIN", 3.6]]:
+		_board_text(b, part[0], 0.75, part[1], 0.0062, Color("b9c4b0"))
+		Mesher.block(b, Vector3(2.3, 2.1, 0.12), Vector3(part[1], -0.85, 0.2), frame)
+		plates.append(_board_text(b, "", -0.85, part[1], 0.017, Color("16211b"), 0.3))
+	set_board(board)
+
+static func board_at(level: int) -> Vector3:
+	return [Vector3(-31, 4.6, -46), Vector3(-47, 4.6, -46), Vector3(0, 14.4, -51), Vector3(0, 17.6, -50), Vector3(0, 27.6, -50)][level - 1]
+
+func _board_text(parent: Node3D, text: String, y: float, x: float, size: float, color: Color, z := 0.2) -> Label3D:
+	var t := Label3D.new()
+	t.text = text
+	t.font = UiKit.font(800)
+	t.font_size = 128
+	t.pixel_size = size
+	t.outline_size = 0
+	t.modulate = color
+	t.shaded = true
+	t.position = Vector3(x, y, z)
+	parent.add_child(t)
+	return t
+
+func set_board(numbers: Array) -> void:
+	board = numbers
+	for i in plates.size():
+		plates[i].text = str(numbers[i])
+
+func _name_stand(plan: Dictionary, text: String) -> void:
+	var t := _board_text(self, text.to_upper(), 0, 0, 0.011, Color.WHITE if club_mat.albedo_color.get_luminance() < 0.6 else Color("1a2320"))
+	var top: float = 0.8 + plan.far * RISE
+	var depth: float = plan.far * STEP
+	if plan.upper > 0:
+		t.position = Vector3(0, top + 2.9, -39.5 - depth + 4.4)
+		return
+	Mesher.block(self, Vector3(text.length() * 1.05 + 2.0, 1.7, 0.2), Vector3(0, top + 3.6, -39.5 - depth * 0.155 + 0.95), club_mat)
+	t.position = Vector3(0, top + 3.6, -39.5 - depth * 0.155 + 1.1)

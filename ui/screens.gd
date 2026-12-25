@@ -11,12 +11,41 @@ static func _centre(width: float) -> Array:
 	p.add_child(v)
 	return [root, v]
 
+static func title(begin: Callable, skip: Callable) -> Control:
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var v := UiKit.column(10)
+	v.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	v.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	v.offset_left = 90
+	v.offset_bottom = -80
+	v.offset_top = -80
+	root.add_child(v)
+	v.add_child(UiKit.label("Hometown", 104, UiKit.CHALK, 800))
+	v.add_child(UiKit.label("The Last Nineteen", 34, UiKit.GOLD, 700))
+	v.add_child(UiKit.label("Tallow Lane against Kingsmere, the last night of the season.\nOne-all. A full house. One more goal for the title.", 20, UiKit.CHALK))
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 14
+	v.add_child(gap)
+	var r := UiKit.row(14)
+	v.add_child(r)
+	var go := UiKit.button("Play", begin, true, 26)
+	go.custom_minimum_size.x = 190
+	r.add_child(go)
+	r.add_child(UiKit.button("Skip to the new club", skip, false, 18))
+	go.grab_focus.call_deferred()
+	for l: Node in v.get_children():
+		if l is Label:
+			l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+			l.add_theme_constant_override("shadow_offset_y", 2)
+	return root
+
 static func found_club(done: Callable) -> Control:
 	var made := _centre(620)
 	var v: VBoxContainer = made[1]
-	v.add_child(UiKit.label("Hometown", 52, UiKit.CHALK, 800))
-	v.add_child(UiKit.label("One old stand, a bumpy pitch and a club nobody has heard of.\nMake it the pride of the town.", 19, UiKit.MUTED))
-	v.add_child(UiKit.label("Club name", 16, UiKit.MUTED))
+	v.add_child(UiKit.label("Twenty-three years later", 44, UiKit.CHALK, 800))
+	v.add_child(UiKit.label("Your grandfather has left you a key. It opens a football ground: one old stand,\na bumpy pitch, a scoreboard nobody has touched, and no club.", 19, UiKit.MUTED))
+	v.add_child(UiKit.label("The name on the gate has rusted off. What should it say?", 19))
 	var name_box := LineEdit.new()
 	name_box.text = "Riverside FC"
 	name_box.max_length = 20
@@ -79,6 +108,11 @@ static func match_report(sim: MatchSim, side: int, report: Dictionary, done: Cal
 		right.add_child(UiKit.label("Gate %s from %s people" % [UiKit.money(report.gate), UiKit.commas(report.crowd)], 17))
 	right.add_child(UiKit.label("Prize %s, wages %s" % [UiKit.money(report.prize), UiKit.money(-report.wages)], 17))
 	right.add_child(UiKit.label("%+d fans" % report.fans, 17, UiKit.GRASS if report.fans >= 0 else UiKit.BAD))
+	var asked: Dictionary = report.get("favour", {})
+	if not asked.is_empty():
+		var l := UiKit.label(asked.text, 17, UiKit.GRASS if asked.done else UiKit.MUTED)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		right.add_child(l)
 	right.add_child(UiKit.label("Who improved", 20, UiKit.GOLD, 700))
 	for g: Dictionary in report.growth.slice(0, 6):
 		right.add_child(UiKit.label("%s  %s +%.1f, now %d" % [g.name, g.attr, g.gain, int(g.now)], 17))
@@ -122,6 +156,7 @@ static func pause_menu(resume: Callable, quit: Callable) -> Control:
 	v.add_child(UiKit.label("Paused", 34, UiKit.CHALK, 800))
 	var b := UiKit.button("Resume", resume, true, 20)
 	v.add_child(b)
-	v.add_child(UiKit.button("Forfeit match, 0-3", quit))
+	if quit.is_valid():
+		v.add_child(UiKit.button("Forfeit match, 0-3", quit))
 	b.grab_focus.call_deferred()
 	return made[0]

@@ -77,6 +77,27 @@ func _init(home: TeamSheet, away: TeamSheet, seed_value: int, half_len := 180.0,
 			players.append(p)
 	_kickoff(0)
 
+## Pick up a match part-way through the second half. Team `t` has a free kick where the ball last was.
+func resume(minute: float, so_far: Array[int], at: Vector2, t: int) -> void:
+	half = 2
+	dir = [-1.0, 1.0]
+	clock = minute
+	score = so_far.duplicate()
+	_kickoff(t)
+	var goal := goal_of(1 - t)
+	if in_box(at, 1 - t): ## too close to be a fair free kick, so it comes back to the edge of the area
+		at.x = goal.x - signf(goal.x) * (Pitch.BOX_L + 1.5)
+	at.x = clampf(at.x, -Pitch.HALF_L + 3.0, Pitch.HALF_L - 3.0)
+	at.y = clampf(at.y, -Pitch.HALF_W + 2.0, Pitch.HALF_W - 2.0)
+	_begin_restart(Restart.FREE_KICK, t, at)
+	for i in 2: ## everybody starts in place instead of walking there
+		for p in players:
+			TeamAI.set_piece(self, p)
+			p.pos = _taker_spot() if p == taker else p.want
+			p.prev_pos = p.pos
+			p.facing = (at - p.pos).angle()
+			p.prev_facing = p.facing
+
 func team(t: int) -> Array[SimPlayer]:
 	return players.slice(t * 11, t * 11 + 11)
 
@@ -739,7 +760,7 @@ func _goal(t: int) -> void:
 		scorer.tally.goal += 1
 	if helper != null:
 		helper.tally.assist += 1
-	goals.append({"team": t, "minute": int(clock) + 1, "scorer": scorer.card.name, "scorer_id": scorer.card.id, "own": own,
+	goals.append({"team": t, "half": half, "minute": int(clock) + 1, "scorer": scorer.card.name, "scorer_id": scorer.card.id, "own": own,
 		"assist": helper.card.name if helper != null else ""})
 	events.append({"type": "goal", "team": t, "scorer": scorer})
 	owner = null

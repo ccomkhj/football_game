@@ -3,6 +3,8 @@ extends Control
 ## The club between matches. Your real ground is behind every screen, so an upgrade shows at once.
 signal play_pressed
 signal changed
+signal reread(id: String)
+signal tab_changed(tab: String)
 
 var club: Club
 var tab := "Match"
@@ -44,9 +46,10 @@ func refresh() -> void:
 	header.add_child(UiKit.label(club.name, 38, UiKit.CHALK, 800))
 	header.add_child(UiKit.label("Division %d, season %d.  %s in the bank.  %s fans." % [club.league.division, club.league.season,
 		UiKit.money(club.cash), UiKit.commas(club.fans)], 17, UiKit.MUTED))
-	for t: String in ["Match", "Club", "Squad", "League"]:
+	for t: String in ["Match", "Club", "Squad", "League", "Story"]:
 		var b := UiKit.button(t, func() -> void:
 			tab = t
+			tab_changed.emit(t)
 			picked = -1
 			refresh())
 		b.modulate.a = 1.0 if t == tab else 0.55
@@ -56,6 +59,7 @@ func refresh() -> void:
 		"Club": _club_tab()
 		"Squad": _squad_tab()
 		"League": _league_tab()
+		"Story": _story_tab()
 
 func _match_tab() -> void:
 	var f := club.league.my_fixture()
@@ -69,6 +73,18 @@ func _match_tab() -> void:
 	if home:
 		body.add_child(UiKit.label("Expected crowd %s of %s." % [UiKit.commas(club.attendance()), UiKit.commas(Facilities.CAPACITY[club.levels.stadium - 1])], 18))
 	body.add_child(UiKit.label("Weekly wages %s." % UiKit.money(club.wages()), 18))
+	var favour := Favours.today(club)
+	if not favour.is_empty():
+		var p := PanelContainer.new()
+		p.add_theme_stylebox_override("panel", UiKit.box(Color("ffffff0c"), 16, 8))
+		body.add_child(p)
+		var v := UiKit.column(6)
+		p.add_child(v)
+		v.add_child(UiKit.label("%s has a favour to ask" % club.story.name_of(favour.who), 16, UiKit.GOLD, 700))
+		v.add_child(_text("\"%s\"" % favour.ask, 18))
+		var worth: String = "%s" % UiKit.money(int(favour.cash * (1.0 + 0.8 * (League.LOWEST - club.league.division)))) if favour.has("cash") \
+			else "%d fans" % int(favour.fans * (1.0 + 0.8 * (League.LOWEST - club.league.division)))
+		v.add_child(UiKit.label("%s, worth %s" % [favour.task, worth], 16, UiKit.MUTED))
 	var go := UiKit.button("Play match", func() -> void: play_pressed.emit(), true, 24)
 	body.add_child(go)
 	if is_inside_tree():
@@ -156,3 +172,49 @@ func _league_tab() -> void:
 		var color := UiKit.GOLD if mine else UiKit.CHALK
 		for cell: String in [str(i + 1), c.name, str(c.p), str(c.w), "%+d" % (c.gf - c.ga), str(c.pts), "".join(c.form)]:
 			g.add_child(UiKit.label(cell, 17, color, 700 if mine else 500))
+
+func _text(text: String, size: int, color := UiKit.CHALK) -> Label:
+	var l := UiKit.label(text, size, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 480
+	return l
+
+## What the town knows, who is on your side, and every scene so far to read again.
+func _story_tab() -> void:
+	var story := club.story
+	var act := story.act()
+	body.add_child(UiKit.label("Act %s. %s" % [StoryScene.NUMERALS[act], [Act1, Act2, Act3, Act4, Act5][act - 1].TITLE] if not story.over() else "The match is finished", 26, UiKit.CHALK, 700))
+	body.add_child(UiKit.label("What we know about that night", 18, UiKit.GOLD, 700))
+	if story.facts.is_empty():
+		body.add_child(_text("Nothing yet. The scoreboard stopped at %d-%d. People change the subject." % [story.night.home, story.night.away], 16, UiKit.MUTED))
+	for id: String in story.facts:
+		var p := PanelContainer.new()
+		p.add_theme_stylebox_override("panel", UiKit.box(Color("ffffff0c"), 14, 8))
+		body.add_child(p)
+		var v := UiKit.column(4)
+		p.add_child(v)
+		v.add_child(UiKit.label(Facts.ALL[id].title, 18, UiKit.CHALK, 700))
+		v.add_child(_text(story.fill_in(Facts.ALL[id].text, club), 16, UiKit.MUTED))
+	body.add_child(UiKit.label("The town", 18, UiKit.GOLD, 700))
+	for who: String in Cast.PEOPLE:
+		if who == "you" or not _met(who):
+			continue
+		var line: String = Cast.PEOPLE[who].job
+		if story.trust.has(who):
+			line += ", " + Cast.warmth(story.trust[who])
+		body.add_child(UiKit.label("%s. %s" % [story.name_of(who), line], 17, UiKit.CHALK, 700))
+		body.add_child(_text(Cast.PEOPLE[who].about, 15, UiKit.MUTED))
+	body.add_child(UiKit.label("Read again", 18, UiKit.GOLD, 700))
+	for i in range(story.seen.size() - 1, -1, -1):
+		var id := story.seen[i]
+		var s := Story.find(id)
+		var n := Story.act_of(id)
+		var b := UiKit.button(("Act %s   " % StoryScene.NUMERALS[n] if n > 0 else "") + s.name, func() -> void: reread.emit(id), false, 15)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		body.add_child(b)
+
+func _met(who: String) -> bool:
+	for id in club.story.seen:
+		if who in Story.find(id).cast:
+			return true
+	return false

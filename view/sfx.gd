@@ -34,6 +34,16 @@ func _ready() -> void:
 		p.max_polyphony = 4
 		add_child(p)
 		one_shots[key] = p
+	for key: String in ["crack", "clunk", "honk", "drum"]:
+		var p := AudioStreamPlayer.new()
+		p.stream = Foley.sound(key)
+		add_child(p)
+		one_shots[key] = p
+
+## Every voice in the ground at once stops.
+func silence(on := true) -> void:
+	crowd.stream_paused = on
+	roar.stream_paused = on
 
 func hit(kind: String, loud := 1.0) -> void:
 	one_shots[kind].volume_db = linear_to_db(loud * 0.8)
