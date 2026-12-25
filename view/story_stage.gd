@@ -41,7 +41,10 @@ func setup(scene: Dictionary, club: Club) -> void:
 		_indoors()
 	match scene["set"]:
 		"gate": _gate(club)
-		"board": home.origin.x = Stadium.board_at(club.levels.stadium).x
+		"board":
+			home.origin.x = Stadium.board_at(club.levels.stadium).x
+			if club.levels.stadium > 1: ## it hangs too high to be seen from here, so it has been let down for cleaning
+				stadium.scoreboard.position = home.origin + Vector3(0, 3.5, -1.9)
 		"roof": _roof()
 		"street": _street(story)
 		"wash": _wash()

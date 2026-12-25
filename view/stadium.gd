@@ -15,6 +15,7 @@ const PLAN: Array[Dictionary] = [
 
 var near_side := Node3D.new() ## hidden while the main camera looks over it
 var crowd_mat: ShaderMaterial
+var scoreboard: Node3D
 var seats: Array[Transform3D] = []
 var near_seats: Array[Transform3D] = []
 var concrete := Mesher.paint(Color("8d9290"), 0.95)
@@ -197,7 +198,7 @@ func _rod(a: Vector3, b: Vector3, r: float, mat: Material, parent: Node3D = self
 	i.basis = Basis(side, up, side.cross(up))
 
 func _boards(color: Color, club_name: String, level: int) -> void:
-	var words := [club_name.to_upper(), stand_name.to_upper() if stand_name != "" else "MILL LANE BAKERY", "HARBOUR CYCLES", "OUR TOWN, OUR CLUB", "THE WICK", "ROOF RADIO"]
+	var words := [club_name.to_upper(), stand_name.to_upper() if stand_name != "" else "MILL LANE BAKERY", "HARBOUR CYCLES", "OUR TOWN, OUR CLUB", "THE WICK", "HOSPITAL RADIO" if packed and club_name == LastNight.PEOPLE.name else "ROOF RADIO"]
 	var spots: Array = []
 	for i in 6 if level == 1 else 10:
 		spots.append([Vector3(-46.0 + i * (18.4 if level == 1 else 10.2), 0.45, -37.2), 0.0])
@@ -413,6 +414,7 @@ func _scoreboard(level: int) -> void:
 	var b := Node3D.new()
 	b.position = board_at(level)
 	add_child(b)
+	scoreboard = b
 	var wood := Mesher.paint(Color("1f3a2c"), 0.9)
 	var frame := Mesher.paint(Color("e9e2cf"), 0.9)
 	Mesher.block(b, Vector3(11.0, 5.0, 0.3), Vector3(0, 0, 0), wood)

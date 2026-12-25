@@ -12,6 +12,7 @@ var hint_t := 14.0
 var station := "ROOF RADIO"
 var on_air := "" ## what the commentator is saying
 var air_t := 0.0
+var air_y := 30.0
 var verse := "" ## the song, sung by the crowd
 var verse_t := 0.0
 var caption := "" ## a line of the story over the match
@@ -40,6 +41,8 @@ func sing(text: String, seconds := 5.0) -> void:
 func _process(dt: float) -> void:
 	toast_t = maxf(0.0, toast_t - dt)
 	air_t = maxf(0.0, air_t - dt)
+	## Below the big messages while one is up.
+	air_y = lerpf(air_y, 222.0 if (hint_t > 0.0 or toast_t > 0.0) and not bare else 30.0, 1.0 if air_t <= 0.0 else minf(1.0, dt * 6.0))
 	verse_t = maxf(0.0, verse_t - dt)
 	if sim.phase == MatchSim.Phase.PLAY:
 		hint_t = maxf(0.0, hint_t - dt)
@@ -78,7 +81,7 @@ func _words() -> void:
 		var a := minf(1.0, air_t * 2.0)
 		var w := 470.0
 		var tall := plain.get_multiline_string_size(on_air, HORIZONTAL_ALIGNMENT_LEFT, w - 40, 20).y
-		var r := Rect2(size.x - 36 - w, 112 if hint_t > 0.0 and not bare else 30, w, tall + 52)
+		var r := Rect2(size.x - 36 - w, air_y, w, tall + 52)
 		draw_style_box(UiKit.box(Color(UiKit.INK, 0.86 * a), 0, 8), r)
 		draw_circle(r.position + Vector2(26, 24), 5.0, Color(UiKit.BAD, a * (0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.006))))
 		_text(r.position + Vector2(40, 30), station, 15, Color(UiKit.GOLD, a))

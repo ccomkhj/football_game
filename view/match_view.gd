@@ -197,7 +197,7 @@ func _process(dt: float) -> void:
 			ball_mesh.rotate(axis.normalized(), moved.length() / 0.125)
 	ball_mesh.position = ball_at + Vector3(0, 0.015, 0)
 	var mine := sim.controlled[side]
-	marker.visible = mine != null and not replaying and not autoplay
+	marker.visible = mine != null and not replaying and not autoplay and not hud.bare
 	if mine != null:
 		marker.position = figures[mine.idx].position + Vector3(0, 0.03, 0)
 	stadium.near_side.visible = replaying

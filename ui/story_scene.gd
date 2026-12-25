@@ -25,6 +25,7 @@ var waiting := false ## a line is on screen
 var speaker := ""
 var chatter := 0
 var over := false
+var asked_at := 0 ## when the choice came up, in milliseconds
 
 func _init(for_scene: Dictionary, for_stage: StoryStage, club: Club, reread := false) -> void:
 	scene = for_scene
@@ -66,6 +67,8 @@ func _ready() -> void:
 	for l: Label in title.get_children():
 		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
 		l.add_theme_constant_override("shadow_offset_y", 2)
+		l.add_theme_color_override("font_outline_color", Color(UiKit.INK, 0.6))
+		l.add_theme_constant_override("outline_size", 8)
 	if act > 0 and Story.scenes().filter(func(s: Dictionary) -> bool: return Story.act_of(s.id) == act)[0].id == scene.id and not again:
 		_act_card(act)
 	else:
@@ -154,6 +157,7 @@ func _line(who: String, text: String) -> void:
 	stage.watch(who)
 
 func _ask(options: Array) -> void:
+	asked_at = Time.get_ticks_msec()
 	_clear()
 	stage.watch("")
 	tag_box.visible = false
@@ -165,10 +169,11 @@ func _ask(options: Array) -> void:
 		b.custom_minimum_size.x = 1120
 		body.add_child(b)
 		if i == 0:
-			b.grab_focus.call_deferred()
+			UiKit.focus(b)
 
 func _choose(i: int) -> void:
-	if play.asked.is_empty():
+	## Somebody tapping through the lines should not pick an answer by accident.
+	if play.asked.is_empty() or Time.get_ticks_msec() - asked_at < 350:
 		return
 	play.choose(i)
 	_step()

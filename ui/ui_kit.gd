@@ -85,3 +85,12 @@ static func row(gap := 8) -> HBoxContainer:
 static func grow(c: Control) -> Control:
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return c
+
+## Put the keyboard on a button once this frame's changes are done, if it is still on screen by then.
+static func focus(b: Button) -> void:
+	_focus.call_deferred(b.get_instance_id())
+
+static func _focus(id: int) -> void:
+	var b: Button = instance_from_id(id)
+	if b != null and b.is_inside_tree():
+		b.grab_focus()

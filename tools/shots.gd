@@ -15,8 +15,8 @@ func _init() -> void:
 	level = int(args[2]) if args.size() > 2 else 1
 	_run.call_deferred()
 	## A script error ends _run early, so never wait longer than this. Software rendering is slow.
-	create_timer(100.0).timeout.connect(func() -> void:
-		print("ERROR: gave up after 100 seconds")
+	create_timer(170.0).timeout.connect(func() -> void:
+		print("ERROR: gave up after 170 seconds")
 		quit(1))
 
 func _shot(tag: String) -> void:
@@ -169,6 +169,7 @@ func _tell() -> void:
 			await _shot("%02d" % n)
 		n += 1
 		if not screen.play.asked.is_empty():
+			screen.asked_at = -1000
 			screen._choose(0)
 		else:
 			screen._step()

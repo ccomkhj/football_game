@@ -33,7 +33,7 @@ static func title(begin: Callable, skip: Callable) -> Control:
 	go.custom_minimum_size.x = 190
 	r.add_child(go)
 	r.add_child(UiKit.button("Skip to the new club", skip, false, 18))
-	go.grab_focus.call_deferred()
+	UiKit.focus(go)
 	for l: Node in v.get_children():
 		if l is Label:
 			l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
@@ -118,7 +118,7 @@ static func match_report(sim: MatchSim, side: int, report: Dictionary, done: Cal
 		right.add_child(UiKit.label("%s  %s +%.1f, now %d" % [g.name, g.attr, g.gain, int(g.now)], 17))
 	var go := UiKit.button("Back to the club", done, true, 20)
 	v.add_child(go)
-	go.grab_focus.call_deferred()
+	UiKit.focus(go)
 	return made[0]
 
 static func season_end(club: Club, done: Callable) -> Control:
@@ -158,5 +158,5 @@ static func pause_menu(resume: Callable, quit: Callable) -> Control:
 	v.add_child(b)
 	if quit.is_valid():
 		v.add_child(UiKit.button("Forfeit match, 0-3", quit))
-	b.grab_focus.call_deferred()
+	UiKit.focus(b)
 	return made[0]

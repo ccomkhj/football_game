@@ -26,9 +26,10 @@ func open_title() -> void:
 	_backdrop(OLD, LastNight.PEOPLE.shirt, 1.0, LastNight.PEOPLE.name, {"night": true, "packed": true, "goose": false})
 	orbit_cam.h_offset = 0.0
 	centred = true
-	_show(Screens.title(play_last_night, func() -> void: found_club({})))
+	_show(Screens.title(func() -> void: play_last_night(), func() -> void: found_club({})))
 
-func play_last_night() -> void:
+## `then` is called with what the night left behind. From the Story tab it only goes back to the club.
+func play_last_night(then := found_club) -> void:
 	var view := MatchView.new()
 	view.autoplay = autoplay
 	view.old_ball = true
@@ -36,7 +37,7 @@ func play_last_night() -> void:
 	_set_world(view)
 	view.setup(LastNight.opening_match(), 0, OLD, 1.0, {"night": true, "packed": true})
 	var night := LastNight.new(view)
-	night.over.connect(found_club)
+	night.over.connect(then)
 	view.add_child(night)
 
 func found_club(night: Dictionary) -> void:
@@ -130,6 +131,11 @@ func open_hub() -> void:
 			return
 		draw_ground.call())
 	hub.play_pressed.connect(play_match)
+	hub.replay.connect(func(ending: bool) -> void:
+		if ending:
+			play_last_nineteen(open_hub)
+		else:
+			play_last_night(func(_n: Dictionary) -> void: open_hub()))
 	hub.reread.connect(func(id: String) -> void: tell(Story.find(id), open_hub, true))
 	hub.tab = hub_tab
 	hub.tab_changed.connect(func(t: String) -> void: hub_tab = t)
@@ -182,8 +188,8 @@ func _settle(sim: MatchSim, side: int, forfeit := false) -> void:
 	club.save(save_path)
 	_show(Screens.match_report(sim, side, report, open_club))
 
-## The match that was abandoned, from the seventy-first minute.
-func play_last_nineteen() -> void:
+## The match that was abandoned, from the seventy-first minute. Only the first time counts.
+func play_last_nineteen(again := Callable()) -> void:
 	var story := club.story
 	var view := MatchView.new()
 	view.autoplay = autoplay
@@ -200,6 +206,9 @@ func play_last_nineteen() -> void:
 		"both": "Two hands on one switch. Neither of them looks at the other.\nThey push. They lift."}[story.flags.switch]
 	view.add_child(night)
 	view.finished.connect(func(done: MatchSim) -> void:
+		if again.is_valid():
+			again.call()
+			return
 		story.settle({"home": done.score[0], "away": done.score[1]})
 		club.save(save_path)
 		open_club())

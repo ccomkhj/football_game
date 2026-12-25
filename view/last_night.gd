@@ -81,6 +81,8 @@ func _ready() -> void:
 		view.stadium.switch(false)
 		view.sfx.silence()
 		view.paused = true
+		view.marker.visible = false
+		view.hud.hint_t = 0.0
 		view.hud.bare = true
 		view.hud.caption = "It's dark at Tallow Lane.\nThe ground is full, and nobody has said a word."
 		lift = 9.5
@@ -202,7 +204,6 @@ func _end(dt: float) -> void:
 		if lift <= 0.0:
 			view.paused = false
 			view.hud.bare = false
-			view.hud.say("%s v Kingsmere, seventy-one minutes" % m.sheets[0].name, 3.5, UiKit.GOLD)
 			view.hud.speak("This is Roof Radio. This is the last nineteen minutes of a match that started before I was born.")
 		return
 	if view.paused or view.replay_at >= 0.0:

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Behaviour tests. godot --headless --path . -s tests/run.gd -- <group>
-## Groups: response, rules, club, human, story. tests/run.sh runs them all in parallel.
+## Groups: response, rules, club, human, story, night, radio, flow. tests/run.sh runs them all in parallel.
 var failed := 0
 
 func check(ok: bool, what: String) -> void:
@@ -10,7 +10,9 @@ func check(ok: bool, what: String) -> void:
 func _init() -> void:
 	var group: String = OS.get_cmdline_user_args()[0]
 	print(group)
-	call("_" + group)
+	if group in ["night", "flow"]:
+		await process_frame ## needs a running scene
+	await call("_" + group)
 	quit(1 if failed > 0 else 0)
 
 func _in_play(seed_value: int, human := true) -> MatchSim:
@@ -386,3 +388,197 @@ func _scan(steps: Array, scene: Dictionary, set_flags: Dictionary, facts: Dictio
 					set_flags[s.words[1]] = true
 				if s.words[0] == "fact":
 					facts[s.words[1]] = true
+
+## Step a view and its story by hand until `stop` says so. Returns the seconds it took.
+func _run(v: MatchView, night: LastNight, stop: Callable, most: float) -> float:
+	for i in int(most * 60.0):
+		if stop.call():
+			return i / 60.0
+		v._physics_process(1.0 / 60.0)
+		night._physics_process(1.0 / 60.0)
+		v.replay_at = -1.0
+	return INF
+
+func _night() -> void:
+	## The opening, played by the computer.
+	var v := MatchView.new()
+	v.autoplay = true
+	root.add_child(v)
+	v.set_physics_process(false)
+	v.setup(LastNight.opening_match(), 0, {"stadium": 1, "pitch": 1, "training": 1, "academy": 1}, 1.0, {"night": true, "packed": true})
+	var night := LastNight.new(v)
+	v.add_child(night)
+	night.set_physics_process(false)
+	check(v.sim.score == [1, 1] and int(v.sim.clock) == 64, "the last night starts at one-all with 64 minutes gone")
+	var took := _run(v, night, func() -> bool: return night.dark >= 0.0, 240.0)
+	check(took > 30.0 and took < 150.0, "the lights go out after %d seconds" % int(took))
+	check(int(v.sim.clock) == 71 and v.paused, "in the 71st minute, and nothing moves after that")
+	check(v.stadium.beams.all(func(b: Light3D) -> bool: return not b.visible), "every lamp is out")
+	var got := []
+	night.over.connect(func(n: Dictionary) -> void: got.append(n))
+	_run(v, night, func() -> bool: return not got.is_empty(), 20.0)
+	check(got.size() > 0 and got[0].keys() == Story.NIGHT.keys(), "the night is handed on with its score and the spot")
+	v.free()
+
+	## The ending, from what the opening left behind.
+	var c := Club.found("Tallow Lane", "f2b705")
+	c.story.night = {"home": 2, "away": 1, "x": 49.0, "y": -3.0, "flight": true}
+	var m := MatchSim.new(c.sheet(), LastNight.opening_match().sheets[1], 5, 630.0)
+	m.resume(71.0, [2, 1], Vector2(49.0, -3.0), 0)
+	check(m.score == [2, 1] and m.half == 2 and int(m.clock) == 71, "a match can be picked up where it stopped")
+	check(not m.in_box(m.ball.flat(), 1), "a free kick from inside the box comes back to the edge")
+	check(m.players.all(func(p: SimPlayer) -> bool: return absf(p.pos.x) <= Pitch.HALF_L + 1.0 and absf(p.pos.y) <= Pitch.HALF_W + 1.0), "everybody starts on the pitch")
+	v = MatchView.new()
+	v.autoplay = true
+	root.add_child(v)
+	v.set_physics_process(false)
+	v.setup(m, 0, {"stadium": 4, "pitch": 4, "training": 1, "academy": 1}, 1.0, {"night": true, "packed": true, "lamps": true})
+	night = LastNight.new(v, true)
+	night.last_line = Song.LAST.home
+	night.switch_words = "lift"
+	night.years = "twenty-seven"
+	v.add_child(night)
+	night.set_physics_process(false)
+	check(v.paused and v.stadium.beams.all(func(b: Light3D) -> bool: return not b.visible), "it starts in the dark")
+	_run(v, night, func() -> bool: return not v.paused, 20.0)
+	check(v.stadium.beams.any(func(b: Light3D) -> bool: return b.visible), "then somebody lifts the switch")
+	took = _run(v, night, func() -> bool: return v.over, 480.0)
+	check(took > 200.0 and took < 420.0, "nineteen minutes last %d seconds" % int(took))
+	check(night.jumped and night.said.has("stand"), "the song gets to its last line and the stand holds")
+	v.free()
+
+func _radio() -> void:
+	var words := {"us": "Riverside", "them": "Kingsmere", "colour": "red"}
+	var bad := []
+	var seen := {}
+	for moment: String in Radio.LINES:
+		for l: String in Radio.LINES[moment]:
+			var said := l.format(words).format({"scorer": "Bram"})
+			if "{" in said or said.length() > 150 or seen.has(l):
+				bad.append(l)
+			seen[l] = true
+	check(bad.is_empty(), "%d radio lines are filled in, short and different: %s" % [seen.size(), bad])
+	var r := Radio.new(4, words)
+	var heard := {}
+	for i in Radio.LINES.post.size():
+		heard[r.line("post")] = true
+	check(heard.size() == Radio.LINES.post.size() and r.line("post") == "", "Juno never repeats a line in one match")
+	var a := Radio.new(9, words)
+	var b := Radio.new(9, words)
+	check(range(4).all(func(_i: int) -> bool: return a.line("kickoff") == b.line("kickoff")), "the same match gets the same words")
+
+	## Every favour can be judged after a match, and can go either way. Matches are played until each has.
+	var c := Club.found("Riverside FC", "c8102e")
+	var won := {}
+	var lost := {}
+	for i in 16:
+		if won.size() == Favours.ALL.size() and lost.size() == Favours.ALL.size():
+			break
+		var m := MatchSim.new(MakeTeam.even("H", 66), MakeTeam.even("A", 60, 100), i, 180.0)
+		while m.phase != MatchSim.Phase.FULL_TIME:
+			m.tick()
+		for f: Dictionary in Favours.ALL:
+			for side in 2:
+				(won if Favours.did(f.id, m, side) else lost)[f.id] = true
+		var cash := c.cash
+		var fans := c.fans
+		for f: Dictionary in Favours.ALL:
+			if f.who != "kid" and f.who != "captain":
+				Favours.settle(c, f, m, 0)
+		check(c.cash >= cash and c.fans >= fans, "favours never cost you anything")
+	check(won.size() == Favours.ALL.size() and lost.size() == Favours.ALL.size(), "every favour can be done and can be missed: %s / %s" % [
+		Favours.ALL.filter(func(f: Dictionary) -> bool: return not won.has(f.id)).map(func(f: Dictionary) -> String: return f.id),
+		Favours.ALL.filter(func(f: Dictionary) -> bool: return not lost.has(f.id)).map(func(f: Dictionary) -> String: return f.id)])
+	check(Favours.ALL.all(func(f: Dictionary) -> bool: return Cast.PEOPLE.has(f.who) and (f.after == "" or not Story.find(f.after).is_empty())), "favours come from people you have met")
+
+## Press the first button on a screen whose text starts with `text`.
+func _press(n: Node, text: String) -> bool:
+	if n is Button and n.text.begins_with(text) and not n.is_queued_for_deletion():
+		n.pressed.emit()
+		return true
+	for c in n.get_children():
+		if not c.is_queued_for_deletion() and _press(c, text):
+			return true
+	return false
+
+## Play the real game, screen by screen, until `stop`. Returns what was on the way, or "stuck" at the end.
+func _drive(main: Node, stop: Callable, pick: int) -> Array[String]:
+	var log: Array[String] = []
+	for turn in 400:
+		await process_frame
+		if stop.call():
+			return log
+		var screen: Control = null
+		for n in main.ui.get_children():
+			if not n.is_queued_for_deletion():
+				screen = n
+		if screen is StoryScene:
+			log.append(screen.scene.id)
+			screen._close_card()
+			var n := 0
+			while not screen.over and n < 300:
+				n += 1
+				if screen.play.asked.is_empty():
+					screen.advance()
+				else:
+					screen.asked_at = -1000
+					screen._choose(mini(pick, screen.play.asked.size() - 1))
+		elif screen is Hub:
+			log.append("hub")
+			screen.play_pressed.emit()
+		elif main.world is MatchView and not main.world.over:
+			var v: MatchView = main.world
+			var night: LastNight = null
+			for k in v.get_children():
+				if k is LastNight:
+					night = k
+			log.append("match" if night == null else ("ending" if night.closing else "opening"))
+			for i in 60 * 600:
+				if v.over or v != main.world:
+					break
+				v._physics_process(1.0 / 60.0)
+				v.replay_at = -1.0
+				if night != null and not v.over and v == main.world:
+					night._physics_process(1.0 / 60.0)
+		elif screen != null:
+			if _press(screen, "Play"):
+				log.append("title")
+			elif _press(screen, "Found the club"):
+				log.append("found")
+			elif _press(screen, "Back to the club"):
+				log.append("report")
+			elif _press(screen, "Sign"):
+				log.append("season")
+	log.append("stuck")
+	return log
+
+func _flow() -> void:
+	var path := "user://test_flow.json"
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+	var make := func() -> Node:
+		var main: Node = load("res://main.tscn").instantiate()
+		main.save_path = path
+		main.autoplay = true
+		main.half_seconds = 12.0
+		root.add_child(main)
+		return main
+	var main: Node = make.call()
+	var log := await _drive(main, func() -> bool: return main.club != null and main.club.league.round_no >= 4, 0)
+	check(log.slice(0, 5) == (["title", "opening", "found", "key", "hub"] as Array[String]), "a new game goes title, last night, new club, first scene, club: %s" % [log.slice(0, 5)])
+	check(not "stuck" in log and "laundry" in log and log.count("match") == 4, "and on through four matches and their scenes: %s" % [log.slice(5)])
+	main.free()
+
+	var c := Club.found("Riverside FC", "c8102e")
+	var quiet: Array[String] = []
+	_career(c, 4, func(_n: int) -> int: return 0, func(_c: Club) -> Array: return [3, 0], quiet, quiet)
+	c.save(path)
+	main = make.call()
+	check(main.club.league.division == 1, "a saved club comes back in Division 1")
+	log = await _drive(main, func() -> bool: return main.club.league.season > c.league.season and main.club.league.round_no >= 1, 0)
+	check(not "stuck" in log, "the last season plays through to the next one: %s" % [log])
+	check(log.count("ending") == 1 and log.find("eve") < log.find("ending") and log.find("ending") < log.find("whistle") and log.find("whistle") < log.find("monday") and log.find("monday") < log.find("season"),
+		"eve, the last nineteen, the whistle, Monday, then the summer")
+	check(main.club.story.over(), "and the match is finished")
+	main.free()
+	DirAccess.remove_absolute(path)

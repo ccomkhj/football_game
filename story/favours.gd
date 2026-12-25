@@ -4,17 +4,17 @@ class_name Favours
 const ALL := [
 	{"id": "clean", "who": "comfort", "after": "laundry", "ask": "No sliding about, please. Do you know what grass does to white?", "task": "Give away fewer than 3 fouls", "cash": 400},
 	{"id": "early", "who": "tove", "after": "eleven", "ask": "Get us one early! We've got a song that only works before half past three!", "task": "Score in the first 20 minutes", "fans": 25},
-	{"id": "ground", "who": "wim", "after": "count", "ask": "Keep it on the grass. I didn't cut it for you to kick over it.", "task": "Complete 20 passes", "cash": 400},
+	{"id": "ground", "who": "wim", "after": "count", "ask": "Keep it on the grass. I didn't cut it for you to kick over it.", "task": "Complete 70 passes", "cash": 400},
 	{"id": "late", "who": "juno", "after": "roof", "ask": "Half my listeners don't tune in till after tea. Save something for them?", "task": "Score after the 70th minute", "fans": 25},
 	{"id": "shut", "who": "captain", "after": "", "ask": "The back four have got a bet on, boss. I'm not supposed to say what about.", "task": "Do not concede a goal", "fans": 20},
 	{"id": "pies", "who": "gus", "after": "wick", "ask": "If they're happy at half time, they eat. I'm only telling you what I've noticed.", "task": "Lead at half time", "cash": 500},
 	{"id": "three", "who": "tove", "after": "eleven", "ask": "We've got a song for three goals and we've NEVER got to use it!", "task": "Score 3 goals", "fans": 30},
 	{"id": "shots", "who": "juno", "after": "roof", "ask": "Just shoot a lot. It gives me something to do with my voice.", "task": "Take 8 shots", "fans": 20},
-	{"id": "yellow", "who": "comfort", "after": "laundry", "ask": "There's a fine for every yellow card. I've started a column for it. I'd like it to stay empty.", "task": "Finish without a yellow card", "cash": 350},
+	{"id": "goose", "who": "wim", "after": "count", "ask": "Every time you're offside, that goose goes on about it till Tuesday. I have to live with it. You don't.", "task": "Do not be caught offside", "cash": 350},
 	{"id": "nervous", "who": "gus", "after": "wick", "ask": "You know what's good for business? Nerves. Don't make it comfortable.", "task": "Win by exactly one goal", "cash": 600},
 	{"id": "helped", "who": "captain", "after": "", "ask": "I've told them nobody scores by themselves today. Everybody gets a pass from somebody.", "task": "Score from a team-mate's pass", "fans": 20},
 	{"id": "mum", "who": "kid", "after": "two_buses", "if": "kid_here", "ask": "My mum's listening. On the radio. She's put a chair next to it.", "task": "Win", "fans": 25},
-	{"id": "tackles", "who": "wim", "after": "count", "ask": "Win it back tidy. Standing up. A man can take the ball off somebody without ploughing.", "task": "Win 6 tackles", "cash": 400},
+	{"id": "tackles", "who": "wim", "after": "count", "ask": "Win it back tidy. Standing up. A man can take the ball off somebody without ploughing.", "task": "Win 9 tackles", "cash": 400},
 ]
 
 static func today(club: Club) -> Dictionary:
@@ -33,7 +33,7 @@ static func did(id: String, m: MatchSim, side: int) -> bool:
 	match id:
 		"clean": return s.fouls < 3
 		"early": return mine.any(func(g: Dictionary) -> bool: return g.minute <= 20)
-		"ground": return s.completed >= 20
+		"ground": return s.completed >= 70
 		"late": return mine.any(func(g: Dictionary) -> bool: return g.minute > 70)
 		"shut": return ga == 0
 		"pies":
@@ -41,11 +41,11 @@ static func did(id: String, m: MatchSim, side: int) -> bool:
 			return ours > m.goals.filter(func(g: Dictionary) -> bool: return g.half == 1).size() - ours
 		"three": return gf >= 3
 		"shots": return s.shots >= 8
-		"yellow": return s.yellows == 0
+		"goose": return s.offsides == 0
 		"nervous": return gf - ga == 1
 		"helped": return mine.any(func(g: Dictionary) -> bool: return g.assist != "")
 		"mum": return gf > ga
-		"tackles": return s.tackles >= 6
+		"tackles": return s.tackles >= 9
 	assert(false, "no favour called " + id)
 	return false
 

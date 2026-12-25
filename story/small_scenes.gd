@@ -62,8 +62,8 @@ comfort: They're a solid.
 ? Wash them.
 	They're washed at sixty. {captain} watches them go round the way you'd watch somebody off at a station.
 	comfort: If you lose, you may blame me. People do. I'm used to it, and I'll have been right about the socks.
-? Let him keep them. Just this once.
-	comfort: Then he keeps them outside.
+? Keep them, then. Just this once.
+	comfort: Then they live outside.
 	There's a hook on the launderette wall now, at the far end. Nobody's ever stolen what's on it.
 """},
 {"id": "yellow", "name": "Yellow Isn't Dead", "set": "touch", "cast": ["wim"], "if": "losing>=3", "text": """

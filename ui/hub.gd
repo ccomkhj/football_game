@@ -4,6 +4,7 @@ extends Control
 signal play_pressed
 signal changed
 signal reread(id: String)
+signal replay(ending: bool) ## one of the two halves of the abandoned match
 signal tab_changed(tab: String)
 
 var club: Club
@@ -204,6 +205,10 @@ func _story_tab() -> void:
 			line += ", " + Cast.warmth(story.trust[who])
 		body.add_child(UiKit.label("%s. %s" % [story.name_of(who), line], 17, UiKit.CHALK, 700))
 		body.add_child(_text(Cast.PEOPLE[who].about, 15, UiKit.MUTED))
+	body.add_child(UiKit.label("Play again", 18, UiKit.GOLD, 700))
+	body.add_child(UiKit.button("The night the lights went out", func() -> void: replay.emit(false), false, 15))
+	if story.over():
+		body.add_child(UiKit.button("The last nineteen minutes", func() -> void: replay.emit(true), false, 15))
 	body.add_child(UiKit.label("Read again", 18, UiKit.GOLD, 700))
 	for i in range(story.seen.size() - 1, -1, -1):
 		var id := story.seen[i]
