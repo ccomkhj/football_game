@@ -262,7 +262,7 @@ const TRAITS := {
 	"vision": ["Third eye", "Passes stay true under pressure"],
 	"dancer": ["Slippery", "Much harder to dispossess"],
 	"tower": ["Tower", "Powerful, accurate headers"],
-	"leader": ["Captain's voice", "The whole eleven grows faster when they play"],
+	"leader": ["Captain's voice", "The whole eleven tires more slowly and grows faster when they play"],
 	"clutch": ["Late show", "Never tires and shoots truer after 75 minutes"],
 }
 

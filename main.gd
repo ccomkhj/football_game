@@ -19,10 +19,7 @@ var leave := Callable() ## the way out of a match played again from the Story ta
 func _ready() -> void:
 	get_window().title = "Hometown"
 	get_window().min_size = Vector2i(1024, 576)
-	var press := InputEventJoypadButton.new() ## Godot gives its menu "accept" no gamepad button
-	press.button_index = JOY_BUTTON_A
-	press.device = -1
-	InputMap.action_add_event("ui_accept", press)
+	HumanInput.menu_buttons()
 	Settings.load_file()
 	Settings.apply(get_window())
 	add_child(Faces.new())
@@ -74,7 +71,8 @@ func open_title() -> void:
 	(world as Backdrop).wide()
 	var slots := []
 	for i in SLOTS:
-		slots.append(Club.load_from(_slot(i)))
+		var c := Club.load_from(_slot(i))
+		slots.append(Screens.UNREADABLE if c == null and FileAccess.file_exists(_slot(i)) else c)
 	_show(Screens.title(slots, _title_act))
 
 func _title_act(what: String, i: int) -> void:

@@ -61,6 +61,7 @@ func open_tab(t: String) -> void:
 	refresh()
 
 func refresh() -> void:
+	var held := _held()
 	for box: Node in [header, tabs, body]:
 		UiKit.clear(box)
 	var top := UiKit.row()
@@ -82,6 +83,25 @@ func refresh() -> void:
 	player_shown.emit(club.player(shown) if shown >= 0 else null)
 	if shown >= 0:
 		_profile(club.player(shown))
+	_hold(held)
+
+## Rebuilding the screen frees the focused button, so remember where it was: [its container, its place in it].
+func _held() -> Array:
+	var on := get_viewport().gui_get_focus_owner()
+	for box: Node in [header, tabs, body, detail]:
+		if on != null and box.is_ancestor_of(on):
+			return [box, box.find_children("*", "Button", true, false).find(on)]
+	return []
+
+## Focus the button that took its place, or the open tab. A new hub starts on its own button instead.
+func _hold(held: Array) -> void:
+	if held.is_empty():
+		if tab != "Home":
+			UiKit.refocus(tabs.get_child(TABS.find(tab)))
+		return
+	var there: Array = held[0].find_children("*", "Button", true, false) if held[0].visible else []
+	there = there.filter(func(b: Button) -> bool: return not b.disabled)
+	UiKit.refocus(tabs.get_child(TABS.find(tab)) if there.is_empty() else there[clampi(held[1], 0, there.size() - 1)])
 
 # --- Home ---------------------------------------------------------------
 
@@ -94,13 +114,15 @@ func _home() -> void:
 	var v: VBoxContainer = next[1]
 	v.add_child(UiKit.label("Match %d of %d, %s" % [club.league.round_no + 1, League.ROUNDS, "at home" if home else "away"], 16, UiKit.GOLD, 600))
 	v.add_child(UiKit.title("%s  v  %s" % ([club.name, foe.name] if home else [foe.name, club.name]), 36))
-	var gap: float = club.rating() - foe.level
+	var strength := club.foe_level(f[1] if home else f[0])
+	var gap := club.rating() - strength
 	var odds := "You are favourites." if gap > 4 else ("They are favourites." if gap < -4 else "Evenly matched.")
-	v.add_child(UiKit.words("Your eleven %d, theirs %d. %s%s" % [club.rating(), roundi(foe.level), odds,
+	v.add_child(UiKit.words("Your eleven %d, theirs %d. %s%s" % [club.rating(), roundi(strength), odds,
 		" About %s people will come." % UiKit.commas(club.attendance()) if home else ""], 17, UiKit.CHALK))
 	var go := UiKit.button("Play match", func() -> void: play_pressed.emit(), true, 24)
 	scroll.follow_focus = false ## focusing the button must not scroll its card out of view
-	UiKit.focus(go)
+	if get_viewport().gui_get_focus_owner() == null:
+		UiKit.focus(go)
 	v.add_child(go)
 	get_tree().create_timer(0.2).timeout.connect(scroll.set.bind("follow_focus", true))
 	_favour()

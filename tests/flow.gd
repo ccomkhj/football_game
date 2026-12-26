@@ -17,6 +17,89 @@ func _press(text: String) -> bool:
 			return true
 	return false
 
+## Press a gamepad button, the way a player without a keyboard would.
+func _pad(button: JoyButton) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventJoypadButton.new()
+		e.button_index = button
+		e.pressed = down
+		root.push_input(e)
+		await process_frame
+	for i in 3:
+		await process_frame
+
+func _focused() -> String:
+	var on := root.gui_get_focus_owner()
+	return on.text if on is Button else ""
+
+func _gamepad() -> void:
+	for i in 3:
+		await process_frame
+	await _pad(JOY_BUTTON_A)
+	check(_focused() == "Play the last night", "gamepad: A opens the last night")
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	await _pad(JOY_BUTTON_A)
+	check(_focused() == "Take the keys", "gamepad: the last night can be skipped")
+	await _pad(JOY_BUTTON_A)
+	check(main.ui.get_child(0) is StoryScene, "gamepad: A founds it")
+	for i in 400:
+		if main.ui.get_child(0) is Hub:
+			break
+		await _pad(JOY_BUTTON_A)
+	check(main.ui.get_child(0) is Hub and _focused() == "Play match", "gamepad: A plays the first scene through to the club")
+	var hub: Hub = main.ui.get_child(0)
+	await _pad(JOY_BUTTON_DPAD_UP)
+	check(hub.tabs.is_ancestor_of(root.gui_get_focus_owner()), "gamepad: up reaches the tabs")
+	for i in 3:
+		if _focused() != "Squad":
+			await _pad(JOY_BUTTON_DPAD_LEFT)
+	await _pad(JOY_BUTTON_A)
+	check(hub.tab == "Squad" and _focused() == "Squad", "gamepad: a tab opens and keeps the focus")
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	check(root.gui_get_focus_owner() != null and hub.body.is_ancestor_of(root.gui_get_focus_owner()), "gamepad: down reaches the players")
+	hub.open_tab("Home")
+	for i in 3:
+		await process_frame
+	(hub.body.find_children("*", "Button", true, false)[0] as Button).grab_focus()
+	await _pad(JOY_BUTTON_A)
+	check(main.world is MatchView, "gamepad: A starts a match")
+	var start := InputEventJoypadButton.new()
+	start.button_index = JOY_BUTTON_START
+	start.pressed = true
+	root.push_input(start)
+	for i in 4:
+		await process_frame
+	check(main.world.paused and _focused() == "Resume", "gamepad: Start pauses")
+	await _pad(JOY_BUTTON_A)
+	check(not main.world.paused, "gamepad: A resumes")
+	var v: MatchView = main.world
+	v.set_physics_process(false)
+	while not v.over:
+		v.angle = -1
+		v.replay_done = true
+		v._physics_process(1.0 / 60.0)
+	for i in 4:
+		await process_frame
+	check(_focused() == "Continue", "gamepad: the match report is ready for A")
+	for i in 80:
+		if main.ui.get_child_count() > 0 and main.ui.get_child(0) is Hub:
+			break
+		await _pad(JOY_BUTTON_A)
+	check(main.ui.get_child(0) is Hub and main.club.league.round_no == 1 and _focused() == "Play match", "gamepad: A goes on to the next match")
+	main.open_title()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://flow_club_1.json"))
+
+## A file this version cannot read must survive the title screen.
+func _unreadable() -> void:
+	var path := "user://flow_club_1.json"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{\"version\": 99}")
+	f.close()
+	main.open_title()
+	var b: Button = main.ui.find_children("*", "Button", true, false)[0]
+	check(b.disabled and FileAccess.get_file_as_string(path) == "{\"version\": 99}", "a save from another version is shown and cannot be overwritten")
+	check(_press("Delete") and _press("Sure?") and not FileAccess.file_exists(path), "but it can be deleted on purpose")
+
 func _finish_scene(s: StoryScreen) -> void:
 	for i in 60:
 		if s.ended:
@@ -52,6 +135,8 @@ func _run() -> void:
 	root.add_child(main)
 	await process_frame
 	check(_press("Settings") and _press("Done") and _press("How to play") and _press("Got it") and _press("Credits") and _press("Back"), "title screens open and close")
+	await _gamepad()
+	_unreadable()
 	check(_press("New club") and _press("Skip to") and _press("Take the keys"), "a club can be founded")
 	var beats := 0
 	var stages := 0

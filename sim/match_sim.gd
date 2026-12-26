@@ -57,6 +57,7 @@ var buffered: Array[Command] = [null, null]
 var buffered_t: Array[float] = [0.0, 0.0]
 
 var stats: Array[Dictionary] = []
+var led: Array[bool] = [false, false] ## teams with a captain's voice on the pitch
 
 func _init(home: TeamSheet, away: TeamSheet, seed_value: int, half_len := 180.0, roll := 3.2, bumps := 0.0) -> void:
 	rng.seed = seed_value
@@ -64,6 +65,8 @@ func _init(home: TeamSheet, away: TeamSheet, seed_value: int, half_len := 180.0,
 	ball.roll = roll
 	bump = bumps
 	sheets = [home, away]
+	for t in 2:
+		led[t] = sheets[t].cards.any(func(c: PlayerCard) -> bool: return c.has("leader"))
 	for t in 2:
 		stats.append({"shots": 0, "on_target": 0, "xg": 0.0, "passes": 0, "completed": 0, "tackles": 0,
 			"fouls": 0, "corners": 0, "offsides": 0, "saves": 0, "yellows": 0, "possession": 0})
@@ -339,6 +342,8 @@ func _drive(p: SimPlayer, wanted: Vector2, sprinting: bool) -> void:
 		var tired := lerpf(0.022, 0.012, p.a("physical")) * 150.0 / half_seconds
 		if p.card.has("engine"):
 			tired *= 0.5
+		if led[p.team]:
+			tired *= 0.8
 		if late(p):
 			tired = 0.0
 		p.stamina = maxf(0.0, p.stamina - tired * DT)

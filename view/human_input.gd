@@ -12,6 +12,18 @@ var charging := ""
 var charge := 0.0
 var was := {}
 
+## Godot gives its menu "accept" no gamepad button. "Cancel" stays without one, because it pauses a match and B is shoot.
+static func menu_buttons() -> void:
+	var a := InputEventJoypadButton.new()
+	a.button_index = JOY_BUTTON_A
+	a.device = -1 ## any gamepad
+	if not InputMap.action_has_event("ui_accept", a):
+		InputMap.action_add_event("ui_accept", a)
+
+## The button that accepts, skips and passes, by the name on the device in use.
+static func main_key() -> String:
+	return "S" if Input.get_connected_joypads().is_empty() else "A"
+
 static func skip_pressed() -> bool:
 	return Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_ENTER) or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
 

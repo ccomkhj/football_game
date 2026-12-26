@@ -9,4 +9,5 @@ static func club() -> Club:
 	return c
 
 static func sim(c: Club, at_seed: int, level: int) -> MatchSim:
+	Settings.level = 1 ## opponents depend on the difficulty, so film at the one the scout used
 	return MatchSim.new(c.sheet(), c.opponent_sheet(1 + at_seed % 7), at_seed, 180.0, Facilities.ROLL[level - 1], Facilities.BUMPS[level - 1])

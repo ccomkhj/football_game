@@ -81,6 +81,11 @@ static func focus(b: Control) -> void:
 	b.ready.connect(func() -> void:
 		b.get_tree().process_frame.connect(b.grab_focus, CONNECT_ONE_SHOT)) ## dropped by itself if the button is gone
 
+## The same for a button that is already on the screen.
+static func refocus(b: Control) -> void:
+	if not b.get_tree().process_frame.is_connected(b.grab_focus):
+		b.get_tree().process_frame.connect(b.grab_focus, CONNECT_ONE_SHOT)
+
 static var on_press := func() -> void: pass ## the menu's click sound, set by main
 
 static func box(color: Color, pad := 16, radius := 8, border := Color.TRANSPARENT) -> StyleBoxFlat:

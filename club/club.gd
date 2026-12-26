@@ -137,6 +137,13 @@ func rating() -> int:
 		total += player(id).overall()
 	return roundi(total / 11.0)
 
+## How strong an opponent really is, with the difficulty setting.
+func foe_level(index: int) -> float:
+	return _level_of(league.clubs[index])
+
+static func _level_of(c: Dictionary) -> float:
+	return c.level + [-7.0, 0.0, 5.0][Settings.level]
+
 func opponent_sheet(index: int) -> TeamSheet:
 	return _sheet_of(league.clubs[index], league.division)
 
@@ -156,7 +163,7 @@ func _sheet_of(c: Dictionary, division: int) -> TeamSheet:
 		p.role = TeamSheet.FORMATION[i][0]
 		p.look = rng.randi() % 20
 		p.hair = rng.randi() % 5
-		fill_attrs(p, rng, c.level + [-7.0, 0.0, 5.0][Settings.level])
+		fill_attrs(p, rng, _level_of(c))
 		s.cards.append(p)
 	_add_old_friend(s, division)
 	return s

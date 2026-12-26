@@ -274,6 +274,42 @@ func _story() -> void:
 			hits[plan] += m.score[0]
 	check(hits[1] > hits[0] + 15, "a cold finisher scores more from the same spot, %d against %d of 300" % [hits[1], hits[0]])
 
+	var left := [0.0, 0.0]
+	for plan in 2:
+		var lost := 0.0
+		var ran := 0.0
+		for i in 8:
+			var home := MakeTeam.even("H", 55)
+			if plan == 1:
+				home.cards[2].traits.append("leader")
+			var m := MatchSim.new(home, MakeTeam.even("A", 55, 100), i + 1)
+			var before_tick := {}
+			for t in 6000:
+				for q in m.team(0):
+					before_tick[q.idx] = q.stamina
+				m.tick()
+				for q in m.team(0):
+					lost += maxf(0.0, before_tick[q.idx] - q.stamina)
+			for q in m.team(0):
+				ran += q.tally.run
+		left[plan] = lost / ran * 1000.0
+	check(left[1] < left[0] * 0.9, "a captain's voice tires the eleven less, %.3f against %.3f per km" % [left[1], left[0]])
+
+	var was_level := Settings.level
+	for level in 3:
+		Settings.level = level
+		var total := 0.0
+		for i in range(1, 8):
+			for card_ in c.opponent_sheet(i).cards:
+				total += card_.overall() - c.foe_level(i)
+		check(absf(total / 77.0) < 1.5, "the strength shown for opponents is the real one on %s" % Settings.LEVELS[level])
+	Settings.level = was_level
+	var twins := 0
+	for i in 300:
+		var names := League.start(i, 1, "Riverside FC", "c8102e").clubs.filter(func(q: Dictionary) -> bool: return q.name.begins_with("Kingsmere"))
+		twins += int(names.size() != 1)
+	check(twins == 0, "division one always has exactly one Kingsmere club")
+
 ## A simple scripted person: runs at goal, passes under pressure, shoots when close, chases and tackles.
 func _person(m: MatchSim) -> void:
 	var c := m.commands[0]

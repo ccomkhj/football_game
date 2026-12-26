@@ -23,7 +23,7 @@ var portrait := TextureRect.new()
 var name_l := UiKit.title("", 34, UiKit.GOLD)
 var job_l := UiKit.label("", 17, UiKit.MUTED)
 var text_l := UiKit.words("", 27)
-var hint := UiKit.label("S or click", 15, UiKit.MUTED)
+var hint := UiKit.label(HumanInput.main_key() + " or click", 15, UiKit.MUTED)
 var list := UiKit.column(10)
 
 static func beat(b: Dictionary) -> StoryScreen:

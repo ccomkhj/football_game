@@ -111,7 +111,7 @@ func _draw() -> void:
 	if replaying:
 		_slab(Vector2(40, size.y - 92), 150, 44, UiKit.GOLD)
 		_text(Vector2(58, size.y - 59), "REPLAY", 34, UiKit.INK)
-		_text(Vector2(222, size.y - 62), "S to skip", 18, UiKit.CHALK, plain)
+		_text(Vector2(222, size.y - 62), HumanInput.main_key() + " to skip", 18, UiKit.CHALK, plain)
 	else:
 		_radar()
 		_player()
@@ -292,7 +292,7 @@ func _card() -> void:
 func _intro() -> void:
 	for y: float in [0.0, size.y - 64.0]:
 		draw_rect(Rect2(0, y, size.x, 64), Color.BLACK)
-	_text(Vector2(size.x - 220, size.y - 24), "S to skip", 18, UiKit.MUTED, plain, HORIZONTAL_ALIGNMENT_RIGHT, 180)
+	_text(Vector2(size.x - 220, size.y - 24), HumanInput.main_key() + " to skip", 18, UiKit.MUTED, plain, HORIZONTAL_ALIGNMENT_RIGHT, 180)
 	var k := clampf(intro_age / 0.5, 0.0, 1.0)
 	k = 1.0 - pow(1.0 - k, 3.0)
 	match intro_shot:

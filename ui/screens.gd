@@ -23,7 +23,9 @@ static func _left(width: float) -> Array:
 	v.grow_vertical = Control.GROW_DIRECTION_BOTH
 	return [root, v]
 
-## `slots` holds a Club or null for each save. `act` is called with a word and a slot number.
+const UNREADABLE := "unreadable"
+
+## `slots` holds a Club, null for an empty slot, or UNREADABLE for a file that must not be overwritten. `act` is called with a word and a slot number.
 static func title(slots: Array, act: Callable) -> Control:
 	var made := _left(460)
 	var v: VBoxContainer = made[1]
@@ -32,16 +34,20 @@ static func title(slots: Array, act: Callable) -> Control:
 	v.add_child(Control.new())
 	var first: Button
 	for i in slots.size():
-		var c: Club = slots[i]
+		var lost: bool = slots[i] is String
+		var c: Club = null if lost else slots[i]
 		var r := UiKit.row(8)
 		v.add_child(r)
 		var text := "New club" if c == null else "%s   Division %d, season %d" % [c.name, c.league.division, c.league.season]
 		var b := UiKit.button(text, func() -> void: act.call("new" if c == null else "open", i), c != null, 21)
+		if lost:
+			b.text = "A save this version cannot read"
+			b.disabled = true
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		r.add_child(UiKit.grow(b))
-		if first == null:
+		if first == null and not lost:
 			first = b
-		if c != null:
+		if c != null or lost:
 			var gone := UiKit.button("Delete", Callable(), false, 15)
 			gone.pressed.connect(func() -> void:
 				if gone.text == "Delete":
@@ -52,7 +58,10 @@ static func title(slots: Array, act: Callable) -> Control:
 	var low := UiKit.row(8)
 	v.add_child(low)
 	for w: String in ["Settings", "How to play", "Credits", "Quit"]:
-		low.add_child(UiKit.grow(UiKit.button(w, func() -> void: act.call(w.to_lower(), 0), false, 16)))
+		var b := UiKit.button(w, func() -> void: act.call(w.to_lower(), 0), false, 16)
+		low.add_child(UiKit.grow(b))
+		if first == null:
+			first = b
 	UiKit.focus(first)
 	return made[0]
 
@@ -119,6 +128,7 @@ static func found_club(done: Callable, back: Callable, preview: Callable) -> Con
 	line.add_child(UiKit.button("Back", back, false, 20))
 	var go := UiKit.button("Take the keys", func() -> void: done.call(name_box.text.strip_edges(), picked.hex, picked.pattern), true, 22)
 	name_box.text_changed.connect(func(t: String) -> void: go.disabled = t.strip_edges() == "")
+	UiKit.focus(go)
 	line.add_child(UiKit.grow(go))
 	return made[0]
 
