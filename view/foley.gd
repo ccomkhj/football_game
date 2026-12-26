@@ -1,5 +1,5 @@
 class_name Foley
-## Short sounds the story needs, made from code like everything in Sfx.
+## Short sounds the story needs, made from code not recorded.
 const RATE := 22050
 ## How high somebody talks. 1 is the middle.
 const PITCH := {"wim": 0.62, "comfort": 1.0, "juno": 1.5, "tove": 0.92, "captain": 0.8, "kid": 1.32, "gus": 0.7, "pell": 1.14, "holt": 0.74}
@@ -47,6 +47,7 @@ static func _wave(seconds: float, f: Callable) -> AudioStreamWAV:
 ## Play once and forget.
 static func play(parent: Node, name: String, db := -4.0, pitch := 1.0) -> void:
 	var p := AudioStreamPlayer.new()
+	p.bus = "Sound"
 	p.stream = sound(name)
 	p.volume_db = db
 	p.pitch_scale = pitch

@@ -167,9 +167,9 @@ func _ask(options: Array) -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size.x = 1120
-		body.add_child(b)
 		if i == 0:
 			UiKit.focus(b)
+		body.add_child(b)
 
 func _choose(i: int) -> void:
 	## Somebody tapping through the lines should not pick an answer by accident.

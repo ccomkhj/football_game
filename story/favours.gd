@@ -49,6 +49,13 @@ static func did(id: String, m: MatchSim, side: int) -> bool:
 	assert(false, "no favour called " + id)
 	return false
 
+## Favours grow with the division, like the prizes do.
+static func _amount(club: Club, favour: Dictionary) -> int:
+	return int((favour.cash if favour.has("cash") else favour.fans) * (1.0 + 0.8 * (League.LOWEST - club.league.division)))
+
+static func worth(club: Club, favour: Dictionary) -> String:
+	return UiKit.money(_amount(club, favour)) if favour.has("cash") else "%d fans" % _amount(club, favour)
+
 ## Pay for a favour that came off. Returns a line for the match report.
 static func settle(club: Club, favour: Dictionary, m: MatchSim, side: int) -> Dictionary:
 	if favour.is_empty():
@@ -56,14 +63,9 @@ static func settle(club: Club, favour: Dictionary, m: MatchSim, side: int) -> Di
 	var who: String = club.story.name_of(favour.who).split(" ")[0]
 	if not did(favour.id, m, side):
 		return {"done": false, "text": "%s wanted: %s. Another day." % [who, favour.task.to_lower()]}
-	var tier := 1.0 + 0.8 * (League.LOWEST - club.league.division)
-	var got := ""
+	var got := "+" + worth(club, favour)
 	if favour.has("cash"):
-		var paid := int(favour.cash * tier)
-		club.cash += paid
-		got = "+" + UiKit.money(paid)
+		club.cash += _amount(club, favour)
 	else:
-		var more := int(favour.fans * tier)
-		club.fans += more
-		got = "+%d fans" % more
+		club.fans += _amount(club, favour)
 	return {"done": true, "text": "%s wanted: %s. Done. %s" % [who, favour.task.to_lower(), got]}

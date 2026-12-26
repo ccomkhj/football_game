@@ -2,8 +2,7 @@ class_name TeamSheet
 extends RefCounted
 ## The eleven a team sends out. cards[i] plays slot i of FORMATION.
 var name := ""
-var shirt := Color.RED
-var shorts := Color.WHITE
+var kit := Kit.new()
 var cards: Array[PlayerCard] = []
 
 ## Slot = role, depth (0 back line, 1 front line), width (-1 left, 1 right).

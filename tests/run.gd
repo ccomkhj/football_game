@@ -1,6 +1,6 @@
 extends SceneTree
 ## Behaviour tests. godot --headless --path . -s tests/run.gd -- <group>
-## Groups: response, rules, club, human, story, night, radio, flow. tests/run.sh runs them all in parallel.
+## Groups: response, rules, club, story, script, human, night, radio, game. tests/run.sh runs them all in parallel.
 var failed := 0
 
 func check(ok: bool, what: String) -> void:
@@ -10,7 +10,7 @@ func check(ok: bool, what: String) -> void:
 func _init() -> void:
 	var group: String = OS.get_cmdline_user_args()[0]
 	print(group)
-	if group in ["night", "flow"]:
+	if group in ["night", "game"]:
 		await process_frame ## needs a running scene
 	await call("_" + group)
 	quit(1 if failed > 0 else 0)
@@ -181,6 +181,99 @@ func _club() -> void:
 		c.finish_season(season % 3)
 	check(c.lineup.size() == 11 and c.league.season == 26, "the club can still field a team after 25 seasons, squad %d" % c.squad.size())
 
+func _story() -> void:
+	var looks := {}
+	var numbers := {}
+	for who in Cast.PLAYERS:
+		looks[who.look] = true
+		numbers[who.number] = true
+		check(who.arc.size() == 3 and Cast.TRAITS.has(who.trait), "%s has three chapters and a trait" % who.name)
+	check(looks.size() == 18 and numbers.size() == 18, "every founding player has their own face and number")
+	var card := PlayerCard.new()
+	for key in PlayerCard.ATTRS:
+		card.attrs[key] = 50.0
+	for who: Dictionary in Cast.PLAYERS + Cast.NEWCOMERS:
+		for c: Dictionary in who.arc:
+			Quests.text(c.quest)
+			Quests.amount(c.quest, SimPlayer.new().tally, 0, 0)
+			Quests.grant(card, c.reward)
+			for option: Array in c.get("choice", []):
+				Quests.grant(card, option[1])
+			if c.quest[0] == "save":
+				check(who.get("role", "GK") == "GK", "only keepers are asked for saves")
+	check(true, "every quest and reward can be read")
+
+	var c := Club.found("Test Town", "c8102e")
+	check(Plot.next(c).id == "keys", "the story opens with the keys")
+	c.see_beat("keys")
+	var before := c.fans
+	check(Plot.next(c).is_empty(), "the next beat waits for later in the season")
+	var leo: PlayerCard = c.squad.filter(func(p: PlayerCard) -> bool: return p.story == "adeyemi")[0]
+	check(leo in c.visitors(), "Leo wants to talk at the start")
+	c.apply_result(_play(c, 3, 0))
+	check(leo.progress == 0.0, "a quest does not count before its scene is read")
+	c.see_chapter(leo.id)
+	var result := _play(c, 3, 0)
+	result.tallies[leo.id].goal = 1
+	c.apply_result(result)
+	check(leo.progress == 1.0 and leo.step == 0, "a quest adds up across matches")
+	check(JSON.stringify(Club.from_dict(JSON.parse_string(JSON.stringify(c.to_dict()))).to_dict()) == JSON.stringify(c.to_dict()), "story progress survives saving")
+	result = _play(c, 3, 0)
+	result.tallies[leo.id].goal = 1
+	var was: float = leo.attrs.shooting
+	var report := c.apply_result(result)
+	check(leo.step == 1 and report.quests.size() == 1 and leo.attrs.shooting >= was + 3.0, "finishing a quest gives its reward and opens the next chapter")
+	c.see_chapter(leo.id, 0)
+	for i in 2:
+		if not leo.told:
+			c.see_chapter(leo.id)
+		result = _play(c, 5, 0)
+		result.tallies[leo.id].goal = 5
+		c.apply_result(result)
+	check(leo.has("finisher") and Quests.finished(leo), "the last chapter unlocks the trait")
+	check(c.fans > before, "winning brings people back")
+
+	while not Plot.next(c).is_empty():
+		var b := Plot.next(c)
+		c.see_beat(b.id, 1 if b.has("choice") else -1)
+	c.cash = 0
+	check(not c.buy_part(), "the ground cannot be bought without money")
+	c.cash = 1000000
+	for i in 4:
+		check(c.buy_part(), "part %d of the ground can be bought" % (i + 1))
+	check(c.part_cost() == -1 and Plot.rent(c.parts_paid) == 0, "with every part bought the rent is over")
+	check(c.set_focus(leo.id, "pace") and c.focus.size() == 1, "a player can be given a training focus")
+	var speed: float = leo.attrs.pace
+	c.lineup = c.lineup.duplicate()
+	result = _play(c, 1, 0)
+	c.apply_result(result)
+	check(leo.attrs.pace > speed, "and gets better at it")
+	check(not c.set_focus(c.squad[0].id, "juggling"), "a focus must be a real attribute")
+
+	## A trait has to change matches, not only the menu.
+	var hits := [0, 0]
+	for plan in 2:
+		for i in 300:
+			var m := MatchSim.new(MakeTeam.even("H", 55), MakeTeam.even("A", 55, 100), i + 1)
+			m.phase = MatchSim.Phase.PLAY
+			for q in m.players:
+				if q.idx != 9:
+					q.pos = Vector2(-40 + q.slot, 30)
+			var s := m.players[9]
+			if plan == 1:
+				s.card.traits.append("finisher")
+			s.pos = Vector2(38, 0)
+			m.ball.pos = Vector3(38.7, 0.11, 0)
+			m.owner = s
+			m.last_touch = s
+			m.shoot(s, Vector3(52.5, 0.8, 2.9), 0.6, false)
+			for t in 60:
+				m.tick()
+				if m.phase != MatchSim.Phase.PLAY:
+					break
+			hits[plan] += m.score[0]
+	check(hits[1] > hits[0] + 15, "a cold finisher scores more from the same spot, %d against %d of 300" % [hits[1], hits[0]])
+
 ## A simple scripted person: runs at goal, passes under pressure, shoots when close, chases and tackles.
 func _person(m: MatchSim) -> void:
 	var c := m.commands[0]
@@ -283,7 +376,7 @@ func _career(c: Club, seasons: int, pick: Callable, score: Callable, log: Array[
 			_visit(c, "whistle", pick, log, lines)
 		c.finish_season(0)
 
-func _story() -> void:
+func _script() -> void:
 	## What is written.
 	var ids := {}
 	var set_flags := {}
@@ -357,7 +450,7 @@ func _story() -> void:
 
 	c = Club.found("Test Town", "c8102e")
 	c.story.flags.sold_kid = "yes"
-	c.squad[17].homegrown = true
+	c.squad[17].story = "new:0"
 	c.story.next("club", c)
 	var kid := c.squad[17].id
 	c.release(kid)
@@ -373,15 +466,27 @@ func _story() -> void:
 	c.release(picked[4])
 	check(range(11).all(func(i: int) -> bool: return (c.lineup[i] == picked[i]) != (i == 4)), "and when a starter leaves, only that place changes")
 
-	## A long save from before the story: the academy player has become the oldest.
+	## A long save from before the story: the captain who was there has retired.
 	c = Club.found("Test Town", "c8102e")
-	for p in c.squad:
-		p.age = 22
-	c.player(c.lineup[3]).age = 28
-	c.player(c.lineup[3]).homegrown = true
+	check(c.story._who_was_there(c).name == "Samuel Okoro" and int(c.story._who_was_there(c).age) - Story.YEARS in range(5, 10), "the captain was a child on the night")
+	c.release(c.squad.filter(func(p: PlayerCard) -> bool: return p.story == Story.CAPTAIN)[0].id)
+	c.squad[16].story = "new:0"
 	c.levels.stadium = 3
 	check(c.story.next("club", c).id == "key", "you meet Wim before he talks about the stand")
 	check(int(c.story.people.captain.id) != int(c.story.people.kid.id), "the captain and the academy player are two people")
+
+	## The second plot stays out of the way of the first.
+	c = Club.found("Test Town", "c8102e")
+	var busy := Act1.SCENES.filter(func(s: Dictionary) -> bool: return s.has("round")).map(func(s: Dictionary) -> int: return s.round)
+	var clash := Plot.BEATS.filter(func(b: Dictionary) -> bool: return b.when.get("season", 0) == 1 and b.when.round > 0 and b.when.round in busy)
+	check(clash.is_empty(), "no first-season visit has a scene from both plots after the first")
+	for b: Dictionary in Plot.BEATS:
+		for l: Array in Plot.told(b, c).scene:
+			if "{" in l[1] or not Cast.PEOPLE.has(l[0]) or not ResourceLoader.exists("res://assets/portraits/%s.png" % l[0]):
+				check(false, "%s: %s can be shown" % [b.id, l])
+	check(range(40).all(func(i: int) -> bool:
+		c.league.season = i + 1
+		return c.weather() != "night"), "nobody plays under your lights before they work")
 
 	## Past Division 3 before the story began: the letter from Kingsmere still comes.
 	c.league = League.start(9, 2, c.name, c.shirt)
@@ -435,16 +540,18 @@ func _run(v: MatchView, night: LastNight, stop: Callable, most: float) -> float:
 			return i / 60.0
 		v._physics_process(1.0 / 60.0)
 		night._physics_process(1.0 / 60.0)
-		v.replay_at = -1.0
+		v.angle = -1
+		v.replay_done = true
 	return INF
 
 func _night() -> void:
 	## The opening, played by the computer.
 	var v := MatchView.new()
 	v.autoplay = true
+	v.skip_intro = true
 	root.add_child(v)
 	v.set_physics_process(false)
-	v.setup(LastNight.opening_match(), 0, {"stadium": 1, "pitch": 1, "training": 1, "academy": 1}, 1.0, {"night": true, "packed": true})
+	v.setup(LastNight.opening_match(), 0, {"stadium": 1, "pitch": 1, "training": 1, "academy": 1}, 1.0, "night", {"packed": true})
 	var night := LastNight.new(v)
 	v.add_child(night)
 	night.set_physics_process(false)
@@ -469,9 +576,10 @@ func _night() -> void:
 	check(m.players.all(func(p: SimPlayer) -> bool: return absf(p.pos.x) <= Pitch.HALF_L + 1.0 and absf(p.pos.y) <= Pitch.HALF_W + 1.0), "everybody starts on the pitch")
 	v = MatchView.new()
 	v.autoplay = true
+	v.skip_intro = true
 	root.add_child(v)
 	v.set_physics_process(false)
-	v.setup(m, 0, {"stadium": 4, "pitch": 4, "training": 1, "academy": 1}, 1.0, {"night": true, "packed": true, "lamps": true})
+	v.setup(m, 0, {"stadium": 4, "pitch": 4, "training": 1, "academy": 1}, 1.0, "night", {"packed": true})
 	night = LastNight.new(v, true)
 	night.last_line = Song.LAST.home
 	night.switch_words = "lift"
@@ -562,7 +670,18 @@ func _drive(main: Node, stop: Callable, pick: int) -> Array[String]:
 		for n in main.ui.get_children():
 			if not n.is_queued_for_deletion():
 				screen = n
-		if screen is StoryScene:
+		if screen is StoryScreen:
+			for k in 60:
+				if screen.ended:
+					break
+				screen.reveal = 1e6
+				screen._process(0.0)
+				screen._next()
+				if screen.list.get_child_count() > 0 and not screen.ended:
+					(screen.list.get_child(0) as Button).pressed.emit()
+			log.append("beat")
+			screen.done.emit(screen.choice)
+		elif screen is StoryScene:
 			log.append(screen.scene.id)
 			screen._close_card()
 			var n := 0
@@ -587,43 +706,51 @@ func _drive(main: Node, stop: Callable, pick: int) -> Array[String]:
 				if v.over or v != main.world:
 					break
 				v._physics_process(1.0 / 60.0)
-				v.replay_at = -1.0
+				v.angle = -1
+				v.replay_done = true
 				if night != null and not v.over and v == main.world:
 					night._physics_process(1.0 / 60.0)
 		elif screen != null:
 			if _press(screen, "Play"):
 				log.append("title")
-			elif _press(screen, "Found the club"):
+			elif _press(screen, "New club"):
+				log.append("slots")
+			elif _press(screen, "Take the keys"):
 				log.append("found")
-			elif _press(screen, "Back to the club"):
+			elif _press(screen, "Continue"):
 				log.append("report")
 			elif _press(screen, "Sign"):
 				log.append("season")
+			elif _press(screen, "Back"):
+				log.append("credits")
 	log.append("stuck")
 	return log
 
-func _flow() -> void:
-	var path := "user://test_flow.json"
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(path)
-	var make := func() -> Node:
+func _game() -> void:
+	var path := "user://test_game_club_1.json"
+	for i in 3:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_game_club_%d.json" % (i + 1)))
+	var make := func(saved: bool) -> Node:
 		var main: Node = load("res://main.tscn").instantiate()
-		main.save_path = path
+		main.folder = "user://test_game_"
+		main.skip_intro = true
+		if saved:
+			main.save_path = path
 		main.autoplay = true
 		main.half_seconds = 12.0
 		root.add_child(main)
 		return main
-	var main: Node = make.call()
+	var main: Node = make.call(false)
 	var log := await _drive(main, func() -> bool: return main.club != null and main.club.league.round_no >= 4, 0)
-	check(log.slice(0, 5) == (["title", "opening", "found", "key", "hub"] as Array[String]), "a new game goes title, last night, new club, first scene, club: %s" % [log.slice(0, 5)])
-	check(not "stuck" in log and "laundry" in log and log.count("match") == 4, "and on through four matches and their scenes: %s" % [log.slice(5)])
+	check(log.slice(0, 7) == (["slots", "title", "opening", "found", "key", "beat", "hub"] as Array[String]), "a new game goes title, last night, new club, the key, Edith, club: %s" % [log.slice(0, 7)])
+	check(not "stuck" in log and "laundry" in log and log.count("match") == 4, "and on through four matches and their scenes: %s" % [log.slice(7)])
 	main.free()
 
 	var c := Club.found("Riverside FC", "c8102e")
 	var quiet: Array[String] = []
 	_career(c, 4, func(_n: int) -> int: return 0, func(_c: Club) -> Array: return [3, 0], quiet, quiet)
 	c.save(path)
-	main = make.call()
+	main = make.call(true)
 	check(main.club.league.division == 1, "a saved club comes back in Division 1")
 	log = await _drive(main, func() -> bool: return main.club.league.season > c.league.season and main.club.league.round_no >= 1, 0)
 	check(not "stuck" in log, "the last season plays through to the next one: %s" % [log])
@@ -649,4 +776,4 @@ func _flow() -> void:
 		await process_frame
 		check(main.ui.get_children().any(func(n: Node) -> bool: return n is Hub), "back to the club")
 	main.free()
-	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))

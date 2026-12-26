@@ -39,15 +39,14 @@ static func opening_match() -> MatchSim:
 	for side in 2:
 		var s := TeamSheet.new()
 		s.name = "Tallow Lane" if side == 0 else "Kingsmere"
-		s.shirt = Color(PEOPLE.shirt) if side == 0 else Color(League.RIVAL_SHIRT)
-		s.shorts = Color("20242c") if side == 0 else Color.WHITE
+		s.kit = Kit.make(Color(PEOPLE.shirt), Color("20242c"), Kit.Pattern.PLAIN) if side == 0 else League.kit_of(League.rival(1))
 		for i in 11:
 			var p := PlayerCard.new()
 			p.id = -100 * (side + 1) - i
 			p.name = Names.person(rng)
 			p.number = i + 1
 			p.role = TeamSheet.FORMATION[i][0]
-			p.skin = rng.randi() % 5
+			p.look = rng.randi() % 20
 			p.hair = rng.randi() % 5
 			Club.fill_attrs(p, rng, 70.0 if side == 0 else 66.0)
 			s.cards.append(p)
@@ -69,6 +68,7 @@ static func ending_match(club: Club) -> MatchSim:
 
 func _init(for_view: MatchView, is_ending := false) -> void:
 	view = for_view
+	assert(view.skip_intro, "these matches start in the middle, without a walk-out")
 	closing = is_ending
 
 func _ready() -> void:
@@ -108,7 +108,7 @@ func _open(dt: float) -> void:
 		_in_the_dark(dt)
 		return
 	var m := view.sim
-	if view.paused or view.replay_at >= 0.0:
+	if view.paused or view.angle >= 0:
 		return
 	for d: Array in DENNIS:
 		if m.clock >= d[0] and not said.has(d[1]):
@@ -168,6 +168,11 @@ func _in_the_dark(dt: float) -> void:
 	if dark > 4.0 and matches < 60 and fmod(dark, 0.09) < dt:
 		matches += 1
 		view.stadium.strike_match(matches)
+	if dark > 3.4: ## look up at the stand, where the matches are
+		var k := 1.0 - exp(-dt * 1.4)
+		var to := view.cam.transform.looking_at(Vector3(0, 2.0, -42.0))
+		view.cam.transform = view.cam.transform.interpolate_with(to, k)
+		view.cam.fov = lerpf(view.cam.fov, 26.0, k)
 	if was < 5.2 and dark >= 5.2:
 		view.hud.caption = "Seventy-one minutes. %d-%d.\nNobody ever saw where the ball came down." % view.sim.score if flight \
 			else "Seventy-one minutes. %d-%d.\nNineteen minutes from the end of the season." % view.sim.score
@@ -181,7 +186,8 @@ func state() -> Dictionary:
 
 func _unhandled_input(event: InputEvent) -> void:
 	## Let people who have seen it move on.
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_S:
+	var pad: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A
+	if pad or event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_S:
 		if dark > 5.6 and dark < 10.0:
 			dark = 10.45
 		elif dark > 11.0:
@@ -209,7 +215,7 @@ func _end(dt: float) -> void:
 			view.hud.bare = false
 			view.hud.speak("This is Roof Radio. This is the last nineteen minutes of a match that started before I was born.")
 		return
-	if view.paused or view.replay_at >= 0.0:
+	if view.paused or view.angle >= 0:
 		return
 	var lead := m.score[0] - m.score[1]
 	if m.clock > 74.0:

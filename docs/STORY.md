@@ -59,7 +59,15 @@ Each act ends with promotion. Losing, going down or staying three seasons never 
 | Casimir Holt, Kingsmere | To know what his medal is for | Formal, tired, fair |
 | The Linesman | Offside | Honks |
 
-The captain and the kid are real players in your squad, so their names, faces and numbers are yours. If you sell the kid to Kingsmere, the kid turns up in Kingsmere's team in Division 1.
+The captain is Samuel Okoro, the postman, who was eight that night. The kid is the first player you sign from the academy, so the name, face and number are yours. If you sell the kid to Kingsmere, the kid turns up in Kingsmere's team in Division 1.
+
+Three more people belong to the second plot: Edith Marlow, who chairs the committee and is Gus's aunt, Priya Raman of the Gazette, and Harlow Vane. Juno's brother Minho and Comfort's nephew Malik play for you.
+
+## The second plot: who owns the ground
+
+The old club borrowed money to pay back 3,112 tickets. Harlow Vane has bought that loan, and with it the ground, and wants to build flats. He takes rent until you buy the four parts back. This is in `story/plot.gd` and never waits for the main story, or the other way round. In the first season its scenes use the rounds that Act 1 leaves free, and a test keeps them apart.
+
+Vane is a rival, not the answer to the mystery. He does not know what happened on the night, and nobody should suggest that he does.
 
 ## Choices
 
@@ -107,9 +115,10 @@ The fifth line is the player's.
 | `story/small_scenes.gd` | The ones that react |
 | `story/screenplay.gd` | Reads the text. Its first comment explains the format |
 | `story/story.gd` | Decides what plays next and remembers what you did. Saved with the club |
+| `story/plot.gd`, `quests.gd` | The second plot, and the players' own chapters |
 | `story/facts.gd`, `cast.gd`, `song.gd`, `radio.gd`, `favours.gd` | The notebook, the people, the song, the commentary, the favours |
-| `view/story_stage.gd`, `person.gd`, `goose.gd` | The places and the people in them |
+| `view/story_stage.gd`, `figure.gd`, `person.gd`, `goose.gd` | The places and the people in them |
 | `view/last_night.gd` | Both halves of the abandoned match |
-| `ui/story_scene.gd` | The dialogue screen |
+| `ui/story_scene.gd` | The dialogue screen for the main story. `ui/story_screen.gd` is the one for the second plot and the players |
 
 To add a scene, add it to an act or to the small scenes, then run `tests/run.sh` and `tools/script.gd`. The tests read every scene with every choice, and fail on a name, a flag, a fact or a place that does not exist.

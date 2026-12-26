@@ -34,7 +34,7 @@ func setup(scene: Dictionary, club: Club) -> void:
 	if place.has("outside"):
 		stadium = Stadium.new()
 		add_child(stadium)
-		stadium.build(club.levels, Color(club.shirt), Color("1b2f6b"), 0.92 if scene.has("crowd") else 0.0, club.name, club.look(place.has("night")))
+		stadium.build(club.levels, Color(club.shirt), Color("1b2f6b"), 0.92 if scene.has("crowd") else 0.0, club.name, _sky(place, club), club.look())
 		if stadium.linesman != null:
 			stadium.linesman.idle = true
 	else:
@@ -71,20 +71,26 @@ func setup(scene: Dictionary, club: Club) -> void:
 	watch("")
 	_move(1.0)
 
+## Scenes show the day as it is, but rain and dark would hide a face, so those wait for the match.
+func _sky(place: Dictionary, club: Club) -> String:
+	if place.has("night"):
+		return "night"
+	var kind := club.weather()
+	return kind if kind in ["afternoon", "dusk", "snow"] else "dusk"
+
 func _person(who: String, scene: Dictionary, club: Club) -> Person:
 	if not who in ["captain", "kid"]:
 		return Person.from_look(who, Color(club.shirt))
 	var story := club.story
-	var sheet := club.sheet()
 	var coat := Color.TRANSPARENT
 	if who == "kid" and scene.id == "whistle": ## straight off the pitch, on one side or the other
 		if story.flags.has("sold_kid"):
-			return Person.from_card(story.card(who), Color(League.RIVAL_SHIRT), Color("1a2136"))
+			return Person.from_card(story.card(who), League.kit_of(League.rival(1)))
 	elif who == "kid" and "pocket" in story.seen and (scene.get("moment", "") != "kickoff" or story.flags.has("sold_kid")):
 		coat = COAT
 	if who == "captain" and club.player(int(story.people.captain.id)) == null:
 		coat = Color("39465c")
-	return Person.from_card(story.card(who), sheet.shirt, sheet.shorts, coat)
+	return Person.from_card(story.card(who), club.kit(), coat)
 
 ## Point the camera at a speaker, or at everybody.
 func watch(who: String) -> void:
@@ -233,7 +239,8 @@ func _indoors() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("b9c6d8")
 	env.ambient_light_energy = 0.4
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.25
 	env.ssao_enabled = true
 	env.glow_enabled = true
 	env.glow_intensity = 0.4

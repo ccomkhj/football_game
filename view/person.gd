@@ -1,10 +1,10 @@
 class_name Person
-extends Footballer
-## Someone from the town, or a player seen up close: a Footballer body with clothes, a face and a mouth that moves.
+extends Figure
+## Someone from the town, or a player seen up close: a Figure with clothes, a face and a mouth that moves.
 
 ## coat, legs and hair are colours. Every other key adds one thing to the figure.
 const LOOKS := {
-	"wim": {"skin": 0, "hair": "b9b6ad", "coat": "4d6350", "under": "c9bfa6", "legs": "2f3a33", "cap": "6b5a41", "beard": "c4c1b8", "old": true},
+	"wim": {"skin": 4, "hair": "a8a49c", "coat": "e3dfd6", "under": "e3dfd6", "legs": "5f82ad", "cap": "7b746c", "old": true},
 	"comfort": {"skin": 3, "hair": "2a2422", "coat": "7a2f4a", "under": "f1e6d0", "legs": "2d2430", "bun": true, "glasses": "e8c36a", "apron": "f0ebe0", "grey": true},
 	"juno": {"skin": 1, "hair": "17131a", "coat": "f0a51e", "under": "22262e", "legs": "39465c", "bob": true, "phones": "e4572e"},
 	"tove": {"skin": 0, "hair": "d8a24a", "coat": "20466b", "under": "d9d2c0", "legs": "2b2f36", "plaits": true, "scarf": true, "big": true},
@@ -25,25 +25,35 @@ static func from_look(who: String, club_color: Color) -> Person:
 	assert(LOOKS.has(who), "nobody is called " + who)
 	var look: Dictionary = LOOKS[who]
 	var p := Person.new()
-	var card := PlayerCard.new()
-	card.skin = look.skin
-	card.number = 1
-	p.dress(card, Color(look.coat), Color(look.legs), false)
+	p.dress(SKIN[look.skin], Color(look.hair), 1, Color(look.coat), Color(look.legs))
 	p._recolour(Color(look.coat), Color(look.hair), Color(look.legs))
 	p._wear(look, club_color)
 	p._face(Color(look.hair), look.has("old"))
 	return p
 
 ## A player. With a coat colour they are in their own clothes instead of the kit.
-static func from_card(card: PlayerCard, shirt: Color, shorts: Color, coat := Color.TRANSPARENT) -> Person:
+static func from_card(card: PlayerCard, kit: Kit, coat := Color.TRANSPARENT) -> Person:
 	var p := Person.new()
 	var trousers := Color("2f3440")
-	p.dress(card, coat if coat.a > 0.0 else shirt, trousers if coat.a > 0.0 else shorts, false)
-	if coat.a > 0.0:
-		p._recolour(coat, HAIR[card.hair], trousers)
-		p._ball(p.chest, Vector3(0, 0.50, 0.058), Vector3(0.056, 0.062, 0.045), Mesher.paint(shirt, 0.8))
-	p._face(HAIR[card.hair], card.age >= 32)
+	var hair := Footballer.HAIR[card.hair % Footballer.HAIR.size()]
+	var own := coat.a > 0.0
+	p.dress(_tone(card), hair, card.number, coat if own else kit.shirt, trousers if own else kit.shorts)
+	if own:
+		p._recolour(coat, hair, trousers)
+		p._ball(p.chest, Vector3(0, 0.50, 0.058), Vector3(0.056, 0.062, 0.045), Mesher.paint(kit.shirt, 0.8))
+	p._face(hair, card.age >= 32)
 	return p
+
+## The skin colour here that is closest to the face the player has on the pitch.
+static func _tone(card: PlayerCard) -> Color:
+	var look := card.look % Footballer.looks() ## also loads the list
+	var t: Array = Footballer.info.tones[look]
+	var want := Color(t[0], t[1], t[2]).get_luminance()
+	var best := SKIN[0]
+	for c in SKIN:
+		if absf(c.get_luminance() - want) < absf(best.get_luminance() - want):
+			best = c
+	return best
 
 ## Town people wear long sleeves, trousers and no number.
 func _recolour(coat: Color, hair: Color, legs: Color) -> void:

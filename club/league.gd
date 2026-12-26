@@ -61,6 +61,11 @@ func fixtures(r: int) -> Array:
 		out.append(pair)
 	return out
 
+static func kit_of(c: Dictionary) -> Kit:
+	var main := Color(c.shirt)
+	var kind := absi(hash(c.name)) % Kit.Pattern.size() as Kit.Pattern
+	return Kit.make(main, Color("f4f4f4") if main.get_luminance() < 0.45 else Color("1a2130"), kind, "")
+
 func my_fixture() -> Array:
 	for f: Array in fixtures(round_no):
 		if 0 in f:

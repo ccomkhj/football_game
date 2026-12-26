@@ -9,6 +9,8 @@ const REST := 2 ## matches between two small scenes
 ## Flags that nothing in the script reads, because you see them in the ground or in the match instead.
 const SHOWN := ["goose", "stand", "switch", "line"]
 
+const CAPTAIN := "okoro" ## in Cast.PLAYERS
+
 var seen: Array[String] = []
 var flags := {}
 var trust := {"wim": 0, "comfort": 0, "juno": 0, "town": 0}
@@ -226,19 +228,22 @@ func after_match(club: Club, info: Dictionary) -> void:
 func _bind(club: Club) -> void:
 	reached = mini(reached, club.league.division)
 	if not people.has("captain"):
-		var best: PlayerCard
-		for id in club.lineup:
-			var p := club.player(id)
-			if p.role != "GK" and not p.homegrown and p.age <= 29 and (best == null or p.age > best.age):
-				best = p
-		if best == null:
-			best = club.player(club.lineup[5])
-		people.captain = best.to_dict()
+		people.captain = _who_was_there(club).to_dict()
 	if not people.has("kid"):
 		for p in club.squad:
-			if p.homegrown and p.id != int(people.captain.id):
+			if p.homegrown and p.story.begins_with("new:") and p.id != int(people.captain.id):
 				people.kid = p.to_dict()
 				break
+
+## Your captain was a ball boy on the night. In a save so old that he has retired, the oldest outfield player takes his place.
+func _who_was_there(club: Club) -> PlayerCard:
+	var best: PlayerCard
+	for p in club.squad:
+		if p.story == CAPTAIN:
+			return p
+		if p.role != "GK" and (best == null or p.age > best.age):
+			best = p
+	return best
 
 func card(who: String) -> PlayerCard:
 	return PlayerCard.from_dict(people[who])

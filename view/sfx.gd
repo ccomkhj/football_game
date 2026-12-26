@@ -1,93 +1,62 @@
 class_name Sfx
 extends Node
-## All sound is made from code when the match loads.
-const RATE := 22050
-var crowd := AudioStreamPlayer.new()
-var roar := AudioStreamPlayer.new()
-var one_shots := {}
+## Sound for a match: the crowd's mood, the terrace song, and everything that is hit.
+const DIR := "res://assets/audio/"
+const SHOTS := {"kick": -8.0, "shot": -4.0, "tackle": -8.0, "post": -4.0, "net": -5.0, "whistle": -13.0, "whistle_long": -12.0, "goal": -3.0, "ooh": -9.0, "groan": -10.0, "quest": -8.0}
+const FOLEY := {"crack": -2.0, "clunk": -2.0, "honk": -4.0, "drum": -3.0} ## made from code, for the story
+
+var crowd: AudioStreamPlayer
+var song: AudioStreamPlayer
+var players := {}
+var size := 0.5
 var mood := 0.0
+var song_t := 8.0
+var singing := false
 
 func _init(fill: float, level: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 9
-	var size := clampf(0.25 + level * 0.12 + fill * 0.15, 0.0, 1.0)
-	crowd.stream = _murmur(rng, 6.0, 0.05)
-	roar.stream = _murmur(rng, 4.0, 0.16)
-	crowd.volume_db = linear_to_db(size * 0.35)
-	roar.volume_db = -60.0
-	roar.set_meta("size", size)
-	one_shots = {
-		"kick": _wave(0.13, func(t: float) -> float: return sin(TAU * (150.0 * t - 380.0 * t * t)) * exp(-t * 34.0) + rng.randf_range(-0.35, 0.35) * exp(-t * 130.0)),
-		"post": _wave(0.6, func(t: float) -> float: return (sin(TAU * 610.0 * t) + 0.6 * sin(TAU * 1480.0 * t)) * 0.4 * exp(-t * 9.0)),
-		"whistle": _wave(0.38, func(t: float) -> float: return sin(TAU * 2750.0 * t + 5.0 * sin(TAU * 38.0 * t)) * 0.35 * minf(1.0, (0.38 - t) * 14.0)),
-		"whistle_long": _wave(1.1, func(t: float) -> float: return sin(TAU * 2750.0 * t + 5.0 * sin(TAU * 38.0 * t)) * 0.35 * minf(1.0, (1.1 - t) * 9.0)),
-		"tackle": _wave(0.16, func(t: float) -> float: return rng.randf_range(-0.5, 0.5) * exp(-t * 26.0)),
-	}
+	size = clampf(0.25 + level * 0.12 + fill * 0.15, 0.0, 1.0)
+
+static func voice(parent: Node, file: String, bus: String, db := 0.0, loop := false) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = load(DIR + file + ".ogg")
+	p.stream.loop = loop
+	p.bus = bus
+	p.volume_db = db
+	parent.add_child(p)
+	return p
 
 func _ready() -> void:
-	for p: AudioStreamPlayer in [crowd, roar]:
-		add_child(p)
-		p.play()
-	for key: String in one_shots:
-		var p := AudioStreamPlayer.new()
-		p.stream = one_shots[key]
-		p.max_polyphony = 4
-		add_child(p)
-		one_shots[key] = p
-	for key: String in ["crack", "clunk", "honk", "drum"]:
-		var p := AudioStreamPlayer.new()
-		p.stream = Foley.sound(key)
-		add_child(p)
-		one_shots[key] = p
+	crowd = voice(self, "crowd", "Sound", linear_to_db(size * 0.5), true)
+	song = voice(self, "song", "Sound", -60.0, true)
+	crowd.play(randf() * 10.0)
+	song.play()
+	for key: String in SHOTS:
+		players[key] = voice(self, key, "Sound", SHOTS[key])
+		players[key].max_polyphony = 4
+	for key: String in FOLEY:
+		players[key] = AudioStreamPlayer.new()
+		players[key].stream = Foley.sound(key)
+		players[key].bus = "Sound"
+		add_child(players[key])
 
-## Every voice in the ground at once stops.
+## Every voice in the ground stops at once.
 func silence(on := true) -> void:
 	crowd.stream_paused = on
-	roar.stream_paused = on
+	song.stream_paused = on
 
 func hit(kind: String, loud := 1.0) -> void:
-	one_shots[kind].volume_db = linear_to_db(loud * 0.8)
-	one_shots[kind].play()
+	var p: AudioStreamPlayer = players[kind]
+	var people := kind in ["goal", "ooh", "groan"]
+	p.volume_db = SHOTS.get(kind, FOLEY.get(kind, 0.0)) + linear_to_db(maxf(0.05, loud * (size if people else 1.0)))
+	p.pitch_scale = randf_range(0.97, 1.03) if people or kind == "whistle" else randf_range(0.93, 1.07)
+	p.play()
 
 func set_mood(target: float, dt: float) -> void:
 	mood = lerpf(mood, target, 1.0 - exp(-dt * (5.0 if target > mood else 0.9)))
-	roar.volume_db = linear_to_db(maxf(0.001, mood * roar.get_meta("size")))
-
-func _wave(seconds: float, f: Callable) -> AudioStreamWAV:
-	var data := PackedFloat32Array()
-	for i in int(seconds * RATE):
-		data.append(f.call(i / float(RATE)))
-	return _pack(data, false)
-
-## Many voices far away: filtered noise that loops without a click.
-func _murmur(rng: RandomNumberGenerator, seconds: float, bright: float) -> AudioStreamWAV:
-	var n := int(seconds * RATE)
-	var fade := RATE / 2
-	var raw := PackedFloat32Array()
-	var low := 0.0
-	var lower := 0.0
-	var swell := 0.0
-	for i in n + fade:
-		low += (rng.randf_range(-1.0, 1.0) - low) * bright
-		lower += (low - lower) * 0.012
-		swell += (rng.randf_range(-1.0, 1.0) - swell) * 0.0006
-		raw.append((low - lower) * (1.0 + swell * 9.0) * (0.35 / sqrt(bright)))
-	var data := raw.slice(0, n)
-	for i in fade:
-		var k := i / float(fade)
-		data[i] = raw[i] * sqrt(k) + raw[n + i] * sqrt(1.0 - k)
-	return _pack(data, true)
-
-func _pack(data: PackedFloat32Array, loop: bool) -> AudioStreamWAV:
-	var bytes := PackedByteArray()
-	bytes.resize(data.size() * 2)
-	for i in data.size():
-		bytes.encode_s16(i * 2, int(clampf(data[i], -1.0, 1.0) * 32000.0))
-	var w := AudioStreamWAV.new()
-	w.format = AudioStreamWAV.FORMAT_16_BITS
-	w.mix_rate = RATE
-	w.data = bytes
-	if loop:
-		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		w.loop_end = data.size()
-	return w
+	crowd.volume_db = linear_to_db(size * (0.45 + 0.9 * mood))
+	## The end sings in spells, louder in a bigger ground.
+	song_t -= dt
+	if song_t <= 0.0:
+		singing = not singing
+		song_t = randf_range(18.0, 30.0) if singing else randf_range(14.0, 26.0)
+	song.volume_db = move_toward(song.volume_db, linear_to_db(size * 0.42) if singing else -60.0, dt * (14.0 if singing else 9.0))
