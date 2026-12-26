@@ -7,8 +7,10 @@ signal scene_wanted(player_id: int)
 signal menu_pressed
 signal player_shown(card: PlayerCard) ## null for none
 signal part_bought
+signal reread(id: String)
+signal replay(ending: bool) ## one of the two halves of the abandoned match
 
-const TABS: Array[String] = ["Home", "Squad", "Ground", "League"]
+const TABS: Array[String] = ["Home", "Squad", "Ground", "League", "Story"]
 const ROLE := {"GK": "Goalkeeper", "DF": "Defender", "MF": "Midfielder", "FW": "Forward"}
 var club: Club
 var tab := "Home"
@@ -75,6 +77,7 @@ func refresh() -> void:
 		"Squad": _squad()
 		"Ground": _ground()
 		"League": _league()
+		"Story": _story()
 	detail.visible = shown >= 0
 	player_shown.emit(club.player(shown) if shown >= 0 else null)
 	if shown >= 0:
@@ -100,6 +103,7 @@ func _home() -> void:
 	UiKit.focus(go)
 	v.add_child(go)
 	get_tree().create_timer(0.2).timeout.connect(scroll.set.bind("follow_focus", true))
+	_favour()
 	body.add_child(UiKit.words(Plot.aim(club), 17, UiKit.MUTED))
 	var callers := club.visitors()
 	if not callers.is_empty():
@@ -116,6 +120,17 @@ func _home() -> void:
 			tab = "Squad"
 			shown = p.id
 			refresh(), _share(p))
+
+## Something small a person in the town would like to see in this match.
+func _favour() -> void:
+	var favour := Favours.today(club)
+	if favour.is_empty():
+		return
+	var c := UiKit.card(14)
+	body.add_child(c[0])
+	c[1].add_child(UiKit.label("%s has a favour to ask" % club.story.name_of(favour.who), 16, UiKit.GOLD, 700))
+	c[1].add_child(UiKit.words("\"%s\"" % favour.ask, 17))
+	c[1].add_child(UiKit.words("%s, worth %s" % [favour.task, Favours.worth(club, favour)], 15, UiKit.MUTED))
 
 static func _share(p: PlayerCard) -> float:
 	return p.progress / Quests.chapter(p).quest[1]
@@ -341,3 +356,45 @@ func _league() -> void:
 		body.add_child(UiKit.title("Seasons", 26, UiKit.GOLD))
 		for h in club.history:
 			body.add_child(UiKit.label("Season %d:  %d in division %d" % [h.season, h.position, h.division], 17))
+
+# --- Story --------------------------------------------------------------
+
+## What the town knows, who is on your side, and every scene so far to read again.
+func _story() -> void:
+	var story := club.story
+	var act := story.act()
+	body.add_child(UiKit.title("Act %s. %s" % [StoryScene.NUMERALS[act], [Act1, Act2, Act3, Act4, Act5][act - 1].TITLE] if not story.over() else "The match is finished", 34))
+	body.add_child(UiKit.title("What we know about that night", 26, UiKit.GOLD))
+	if story.facts.is_empty():
+		body.add_child(UiKit.words("Nothing yet. The scoreboard stopped at %d-%d. People change the subject." % [story.night.home, story.night.away], 16, UiKit.MUTED))
+	for id: String in story.facts:
+		var c := UiKit.card(14)
+		body.add_child(c[0])
+		c[1].add_child(UiKit.label(Facts.ALL[id].title, 18, UiKit.CHALK, 700))
+		c[1].add_child(UiKit.words(story.fill_in(Facts.ALL[id].text, club), 16, UiKit.MUTED))
+	body.add_child(UiKit.title("The town", 26, UiKit.GOLD))
+	for who: String in Cast.PEOPLE:
+		if who == "you" or not _met(who):
+			continue
+		var line: String = Cast.PEOPLE[who].job
+		if story.trust.has(who):
+			line += ", " + Cast.warmth(story.trust[who])
+		body.add_child(UiKit.words("%s. %s" % [story.name_of(who), line], 17, UiKit.CHALK, 700))
+		body.add_child(UiKit.words(Cast.PEOPLE[who].about, 15, UiKit.MUTED))
+	body.add_child(UiKit.title("Play again", 26, UiKit.GOLD))
+	body.add_child(UiKit.button("The night the lights went out", func() -> void: replay.emit(false), false, 15))
+	if story.over():
+		body.add_child(UiKit.button("The last nineteen minutes", func() -> void: replay.emit(true), false, 15))
+	if story.seen.is_empty():
+		return
+	body.add_child(UiKit.title("Read again", 26, UiKit.GOLD))
+	for i in range(story.seen.size() - 1, -1, -1):
+		var id := story.seen[i]
+		var n := Story.act_of(id)
+		var b := UiKit.button(("Act %s   " % StoryScene.NUMERALS[n] if n > 0 else "") + Story.find(id).name, func() -> void: reread.emit(id), false, 15)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		body.add_child(b)
+
+func _met(who: String) -> bool:
+	return club.story.seen.any(func(id: String) -> bool: return who in Story.find(id).cast) \
+		or club.seen.any(func(id: String) -> bool: return Plot.find(id).scene.any(func(l: Array) -> bool: return l[0] == who))

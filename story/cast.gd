@@ -1,29 +1,51 @@
 class_name Cast
-## The people of the club. Eighteen players with a life outside football, and the four who run or threaten the place.
+## Everybody who speaks: the town, and eighteen players with a life outside football.
+## `captain` and `kid` are players from your own squad, so their names come from their cards.
 ## Each player has three chapters. A chapter is a scene, a quest and a reward. The third one unlocks a trait.
 ## Quest: [what is counted, how many, "match" for one match or "total" across matches].
 
 const PEOPLE := {
-	"edith": {"name": "Edith Marlow", "job": "Chairwoman"},
-	"walt": {"name": "Walt Finch", "job": "Groundsman"},
-	"vane": {"name": "Harlow Vane", "job": "Vane Estates"},
-	"priya": {"name": "Priya Raman", "job": "The Gazette"},
+	"wim": {"name": "Wim Tarrant", "job": "Groundsman",
+		"about": "Past seventy. Has cut this grass every Friday since before you were born, including the years nobody played on it. Talks about grass when he means people."},
+	"comfort": {"name": "Comfort Osei", "job": "Treasurer, launderette owner",
+		"about": "Washes the kit and keeps the books. Never throws away a receipt. Her father was treasurer on the night the lights went out. Malik is her nephew."},
+	"juno": {"name": "Juno Baek", "job": "Roof Radio",
+		"about": "Was seventeen when you opened the gate. Minho in goal is her brother. Broadcasts from the launderette roof with a coat-hanger aerial. Has never met a closed door she didn't take as an invitation."},
+	"tove": {"name": "Tove Lind", "job": "The Eleven, drum",
+		"about": "Leads eleven supporters who sing like eleven hundred. Her mother wrote their song. It has no last line."},
+	"captain": {"name": "", "job": "Your captain",
+		"about": "Grew up two streets away. Shakes every hand in the room and says very little about the first time he stood on this pitch."},
+	"kid": {"name": "", "job": "First out of the academy",
+		"about": "Takes two buses to training and runs from the second stop."},
+	"gus": {"name": "Gus Marlow", "job": "Landlord of The Wick",
+		"about": "Runs the pub on the corner of Tallow Lane. Knows exactly what happened that night, because he has been telling it for years."},
+	"pell": {"name": "Mr Pell", "job": "League registrar",
+		"about": "Writes letters. Each one quotes a regulation. He was a junior clerk on the night the lights went out."},
+	"holt": {"name": "Casimir Holt", "job": "Chairman of Kingsmere",
+		"about": "Captained Kingsmere on the night. Has owned a champion's medal ever since and has never worn it."},
+	"edith": {"name": "Edith Marlow", "job": "Chairwoman",
+		"about": "Has had the same seat for forty-one years, counting the ones with nothing to watch. Gus at the Wick is her nephew."},
+	"priya": {"name": "Priya Raman", "job": "The Gazette",
+		"about": "The sports desk, the news desk and, on Thursdays, the horoscopes."},
+	"vane": {"name": "Harlow Vane", "job": "Vane Estates",
+		"about": "Bought the old club's debt, and the ground with it. Would like to build flats."},
+	"you": {"name": "You", "job": "", "about": ""},
 }
 
 const PLAYERS: Array[Dictionary] = [
 	{"key": "harker", "name": "Bill Harker", "role": "GK", "age": 33, "number": 1, "look": 9, "hair": 1, "level": 51, "potential": 60, "opens": 2, "trait": "hands",
-		"job": "Last foreman of the mill", "bio": "Locked the mill gates on its final day and still carries the key. Was in goal the afternoon the club went down.",
+		"job": "Last foreman of the mill", "bio": "Locked the mill gates on its final day and still carries the key. Was in goal for the mill team in its last match.",
 		"arc": [
 			{"title": "The key", "scene": [["me", "Twenty-two years I opened that mill. Then one Friday I locked it, and nobody asked for the key back."],
-				["me", "I was in goal when we went down, too. People are kind about it. That's worse."], ["me", "Let me have an ordinary good afternoon. I've forgotten what one feels like."]],
-				"quest": ["save", 6, "total"], "reward": {"keeping": 3}, "end": "Nobody mentioned relegation in the bar tonight. Not once."},
+				["me", "I was in goal for the mill team's last match, too. We lost six-nil. People are kind about it. That's worse."], ["me", "Let me have an ordinary good afternoon. I've forgotten what one feels like."]],
+				"quest": ["save", 6, "total"], "reward": {"keeping": 3}, "end": "Nobody mentioned the mill in the bar tonight. Not once."},
 			{"title": "Old hands", "scene": [["me", "Doctor says the left shoulder has maybe two seasons in it."], ["me", "I can rest it and be careful. Or I can dive the way I used to and find out."]],
 				"choice": [["Dive like you used to.", {"keeping": 2}, "Good. Careful never saved a penalty."], ["Be smart. Read it early.", {"passing": 4, "potential": 3}, "Smart. My wife will like you."]],
 				"quest": ["clean", 2, "total"], "reward": {"keeping": 3}, "end": "Two clean sheets. The shoulder hurts. The rest of me doesn't."},
 			{"title": "Open the gates", "scene": [["me", "They're letting us use the mill yard for the kids' five-a-side. Someone had to unlock it."], ["me", "I cried like a fool, by the way. Give me one big save to go with it."]],
 				"quest": ["save", 4, "match"], "reward": {"keeping": 3, "potential": 4}, "end": "I hung the key in the dressing room. It belongs to all of us now."}]},
 	{"key": "baek", "name": "Minho Baek", "role": "GK", "age": 19, "number": 13, "look": 12, "hair": 0, "level": 45, "potential": 76, "opens": 5, "trait": "hands",
-		"job": "Chess champion, part-time", "bio": "Reads strikers the way he reads openings. Has never once shouted for a cross.",
+		"job": "Chess champion, part-time", "bio": "Reads strikers the way he reads openings. Has never once shouted for a cross. His sister Juno does the shouting.",
 		"arc": [
 			{"title": "Quiet boy", "scene": [["me", "In chess nobody needs you to shout."], ["me", "Bill says my defenders can't hear what I'm thinking. I have prepared a list of words."], ["me", "'Mine' is at the top. May I try it in a real match?"]],
 				"quest": ["save", 3, "total"], "reward": {"keeping": 4}, "end": "I shouted 'Mine'. Everyone jumped. It was wonderful."},
@@ -83,9 +105,9 @@ const PLAYERS: Array[Dictionary] = [
 			{"title": "Shoulders", "scene": [["me", "They're big enough to sit on my shoulders for the lap round the pitch."], ["me", "It has to be after a good one, though. They're very critical."]],
 				"quest": ["clean", 2, "total"], "reward": {"defending": 3, "physical": 3}, "end": "One waved. One was sick on the armband. Best day of my life."}]},
 	{"key": "rahman", "name": "Arif Rahman", "role": "DF", "age": 18, "number": 15, "look": 17, "hair": 0, "level": 43, "potential": 80, "opens": 6, "trait": "magnet",
-		"job": "Ball boy until last spring", "bio": "Threw the ball back for six seasons. Now somebody throws it to him.",
+		"job": "Ball boy until last spring", "bio": "Threw the ball back for six seasons of Sunday league. Now somebody throws it to him.",
 		"arc": [
-			{"title": "Other side of the board", "scene": [["me", "Last year I stood behind that board with a bag of balls. Harker told me to stop day-dreaming."], ["me", "Now I'm on the list. My name. Printed."], ["me", "Could I maybe start? You can say no. I'm used to standing."]],
+			{"title": "Other side of the board", "scene": [["me", "Last year I stood behind the goal at the rec with a bag of balls. Harker told me to stop day-dreaming."], ["me", "Now I'm on the list. My name. Printed."], ["me", "Could I maybe start? You can say no. I'm used to standing."]],
 				"quest": ["pass", 15, "total"], "reward": {"passing": 3, "defending": 2}, "end": "The new ball boy asked for my gloves. I don't even wear gloves."},
 			{"title": "Growing pains", "scene": [["me", "Grew four centimetres since the summer. My feet arrive before I do."]],
 				"choice": [["Slow it down. Touch first.", {"dribbling": 4}, "Touch first. Touch first. Okay."], ["Use it. Win your headers.", {"physical": 4}, "I can see over Dario now! Don't tell him."]],
@@ -95,7 +117,7 @@ const PLAYERS: Array[Dictionary] = [
 	{"key": "rossi", "name": "Luca Rossi", "role": "MF", "age": 25, "number": 10, "look": 0, "hair": 2, "level": 54, "potential": 74, "opens": 0, "trait": "vision",
 		"job": "Released by a giant", "bio": "Ten years in a famous academy, then a two-line letter. Sees passes that have not happened yet.",
 		"arc": [
-			{"title": "Two lines", "scene": [["me", "Ten years. The letter was two lines long, and one of them was the date."], ["me", "I came home to stop playing. Then Walt left the gate open. On purpose, I think."], ["me", "I still see the passes. I just stopped trusting them."]],
+			{"title": "Two lines", "scene": [["me", "Ten years. The letter was two lines long, and one of them was the date."], ["me", "I came home to stop playing. Then Wim left the gate open. On purpose, I think."], ["me", "I still see the passes. I just stopped trusting them."]],
 				"quest": ["pass", 30, "total"], "reward": {"passing": 3}, "end": "I hit one without thinking today. It was there. It was always there."},
 			{"title": "The old number", "scene": [["me", "My old coach came. Stood at the back with his collar up, like I wouldn't know him."]],
 				"choice": [["Show him what he lost.", {"shooting": 3, "dribbling": 2}, "Oh, I intend to."], ["You owe him nothing.", {"passing": 3}, "Nothing. Say it again. It sounds nice."]],
@@ -117,8 +139,8 @@ const PLAYERS: Array[Dictionary] = [
 		"arc": [
 			{"title": "Off beat", "scene": [["me", "Defenders move on the beat. One, two, tackle. So I go on the 'and'."], ["me", "One, two, AND. See? Gone."], ["me", "Let me run at them. I want to hear if it works out loud."]],
 				"quest": ["carry", 260, "total"], "reward": {"dribbling": 3}, "end": "The drum in the far stand picked it up! They're playing my feet!"},
-			{"title": "A song for the end", "scene": [["me", "The end has no song. How do we have a ground with no song?"]],
-				"choice": [["Write one. Loud and slow.", {"physical": 2, "fans": 120}, "Loud and slow. So Harker can sing it."], ["Write one for the captain.", {"passing": 3, "fans": 80}, "'Every door, every door...' Oh, that's good. That's really good."]],
+			{"title": "A song for the end", "scene": [["me", "The end has one song, and it stops before it finishes. How do we have a ground with one song?"]],
+				"choice": [["Write another. Loud and slow.", {"physical": 2, "fans": 120}, "Loud and slow. So Harker can sing it."], ["Write one for the captain.", {"passing": 3, "fans": 80}, "'Every door, every door...' Oh, that's good. That's really good."]],
 				"quest": ["assist", 2, "total"], "reward": {"dribbling": 3, "passing": 2}, "end": "Eight hundred people. My song. I forgot to track back, sorry."},
 			{"title": "Encore", "scene": [["me", "A band in the city wants me. Real tour. Vans, bad food, everything I ever dreamed of."], ["me", "Then I hear the end singing. One more big one before I answer."]],
 				"quest": ["goal", 3, "total"], "reward": {"dribbling": 4, "shooting": 3}, "end": "I told them I already have a crowd."}]},
@@ -163,9 +185,9 @@ const PLAYERS: Array[Dictionary] = [
 			{"title": "Two hundred", "scene": [["me", "One hundred and ninety-six. Four to go."], ["me", "Last night she took the number down. I asked why. She said, 'Because you'll need a bigger fridge.'"]],
 				"quest": ["goal", 4, "total"], "reward": {"shooting": 4, "physical": 3}, "end": "Two hundred. I'll stop at two-fifty."}]},
 	{"key": "osei", "name": "Malik Osei", "role": "FW", "age": 17, "number": 17, "look": 10, "hair": 0, "level": 42, "potential": 84, "opens": 4, "trait": "dancer",
-		"job": "Learned it all in a car park", "bio": "Climbed the wall to watch every home game. Was finally caught, and asked for a trial.",
+		"job": "Learned it all in a car park", "bio": "Climbed the wall every night to play on the empty pitch. Was finally caught, and asked for a trial. Comfort is his aunt.",
 		"arc": [
-			{"title": "Over the wall", "scene": [["me", "I never bought a ticket. Not once. I should probably tell you that."], ["me", "Walt caught me on the wall. He didn't shout. He asked which foot."], ["me", "Both, by the way."]],
+			{"title": "Over the wall", "scene": [["me", "I've been coming over that wall for years. I should probably tell you that."], ["me", "Wim caught me on the wall. He didn't shout. He asked which foot."], ["me", "Both, by the way."]],
 				"quest": ["carry", 150, "total"], "reward": {"dribbling": 4}, "end": "I went in through the actual gate today. It's smaller than I thought."},
 			{"title": "Car park rules", "scene": [["me", "In the car park, if you lose it, you go in goal. So you learn not to lose it."], ["me", "School says I have to choose. Extra lessons or extra training."]],
 				"choice": [["Lessons first. We'll wait.", {"passing": 3, "potential": 4}, "Mum's going to frame you."], ["Do both. I'll drive you.", {"dribbling": 3, "pace": 2}, "In your car? With the noise it makes? ...Yeah. Thanks."]],
@@ -249,3 +271,9 @@ static func find(key: String) -> Dictionary:
 		if p.key == key:
 			return p
 	return {}
+
+## Where each trust level leaves you with somebody, from cold to close.
+const WARMTH := ["wary of you", "polite", "getting used to you", "on your side", "would go through a wall for you"]
+
+static func warmth(points: int) -> String:
+	return WARMTH[clampi(points + 1, 0, WARMTH.size() - 1)]

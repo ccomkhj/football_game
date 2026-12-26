@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0gi3dj3ecmwg"
-path="res://.godot/imported/walt.png-45380ae48a14672f8bc0969454c2220a.ctex"
+path="res://.godot/imported/wim.png-14f5f8529aac702acdb85dabc313bce0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/walt.png"
-dest_files=["res://.godot/imported/walt.png-45380ae48a14672f8bc0969454c2220a.ctex"]
+source_file="res://assets/portraits/wim.png"
+dest_files=["res://.godot/imported/wim.png-14f5f8529aac702acdb85dabc313bce0.ctex"]
 
 [params]
 

@@ -1,6 +1,6 @@
 # Hometown
 
-**The mill closed. The bank closed. The football club is still here.**
+**The mill closed. The bank closed. The football ground is still here.**
 
 [![Watch the trailer](media/trailer.webp)](media/trailer.mp4)
 
@@ -24,6 +24,14 @@ If you want to see where this goes, **[star the repository](https://github.com/c
 - **Fast, fair football.** Your command acts on the next simulation tick. Both teams follow the same rules, with no hidden help.
 - **Nothing to buy inside.** No card packs and no paid upgrades.
 
+## The story
+
+Twenty-three years ago the floodlights went out in the 71st minute of a title match. It was never finished, and the club died with it. You play that night first. Then you inherit the key to the ground.
+
+*The Last Nineteen* is told between matches, over five divisions. It has a groundsman who never stopped cutting the grass, a treasurer who is still looking for one sock, a pirate radio station above the tumble dryers, and a goose. What you say and how you play both come back later. Your own floodlights stay dark until you have earned them.
+
+[docs/STORY.md](docs/STORY.md) explains the whole story and how to write more of it. [docs/SCRIPT.md](docs/SCRIPT.md) has every line. Both give the ending away.
+
 ## Play
 
 Needs [Godot 4.8](https://godotengine.org/download).
@@ -45,7 +53,7 @@ godot --path .
 | A | Lob | Slide | X |
 | W | Through ball | | Y |
 
-Hold a pass or shot for more power. Esc pauses.
+Hold a pass or shot for more power. Esc or Start pauses. In a scene, S, A or a click goes on, and Esc skips a main scene to its next choice.
 
 ## Work on it
 
@@ -55,7 +63,7 @@ Read [docs/DIRECTION.md](docs/DIRECTION.md) for what the game is trying to be an
 | --- | --- |
 | `sim/` | One match, with no graphics. Same seed and commands, same match |
 | `club/` | Everything that lasts between matches |
-| `story/` | The people, their chapters and quests, and the main plot |
+| `story/` | The main story, the fight for the ground, the people and their quests |
 | `view/` | Draws a match and reads input |
 | `ui/` | Club and story screens |
 | `assets/` | Models, movement, sound and type. [CREDITS.md](CREDITS.md) says where they come from |
@@ -70,4 +78,4 @@ tools/release.sh             # test, then build for macOS, Windows and Linux
 tools/trailer.sh <folder>    # film the trailer again
 ```
 
-Run the report after any change to `sim/`. The other tools start with a comment that shows their command.
+Run the report after any change to `sim/`. After a change to the story, run `tools/script.gd` to write [docs/SCRIPT.md](docs/SCRIPT.md) again. The other tools start with a comment that shows their command.

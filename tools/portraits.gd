@@ -1,7 +1,7 @@
 extends SceneTree
 ## Photographs the story characters baked by tools/bake/people.py.
 ## godot --path . -s tools/portraits.gd -- <folder with the models> <output folder>
-const PEOPLE := {"edith": ["body", "brow", "hair", "a9a6a1"], "walt": ["body", "brow", "", "a8a49c"], "vane": ["body", "brow", "hair", "46423d"], "priya": ["body", "brow", "hair", "1b120e"]}
+const PEOPLE := {"edith": ["body", "brow", "hair", "a9a6a1"], "wim": ["body", "brow", "", "a8a49c"], "vane": ["body", "brow", "hair", "46423d"], "priya": ["body", "brow", "hair", "1b120e"]}
 
 func _init() -> void:
 	_run.call_deferred()

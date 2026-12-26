@@ -12,7 +12,7 @@ const PLAN: Array[Dictionary] = [
 	{"far": 24, "ends": 21, "near": 20, "upper": 0, "roof": ["far", "ends", "near"], "far_len": 108.0, "corners": true},
 	{"far": 24, "ends": 24, "near": 22, "upper": 18, "roof": ["far", "ends", "near"], "far_len": 108.0, "corners": true},
 ]
-const SPONSORS: Array[String] = ["MILL LANE BAKERY", "HARBOUR CYCLES", "OUR TOWN, OUR CLUB", "KESTREL COFFEE", "DUNE RADIO", "TIDEWATER INN"]
+const SPONSORS: Array[String] = ["MILL LANE BAKERY", "HARBOUR CYCLES", "OUR TOWN, OUR CLUB", "KESTREL COFFEE", "ROOF RADIO", "TIDEWATER INN"]
 
 var near_side := Node3D.new() ## hidden while the main camera looks over it
 var crowd_mat: ShaderMaterial
@@ -33,7 +33,24 @@ var confetti: Array[GPUParticles3D] = []
 var env: Environment
 var net_mats: Array[ShaderMaterial] = []
 
-func build(levels: Dictionary, club_color: Color, away_color: Color, fill: float, club_name: String, weather := "afternoon") -> void:
+## What the story has done to the ground. Every key of `town` may be left out.
+var lamps := true ## the floodlights work
+var board: Array = [] ## the old scoreboard: home goals, away goals, minute. Empty where there is none
+var goose := false
+var stand_name := ""
+var packed := false ## the old night: people as deep as the lane
+
+var lamp_mat: StandardMaterial3D
+var beams: Array[SpotLight3D] = []
+var strips: Array[ShaderMaterial] = [] ## the electric boards
+var scoreboard: Node3D
+var plates: Array[Label3D] = []
+var linesman: Goose
+
+func build(levels: Dictionary, club_color: Color, away_color: Color, fill: float, club_name: String, weather := "afternoon", town := {}) -> void:
+	for key: String in town:
+		assert(key in ["lamps", "board", "goose", "stand_name", "packed"], "the ground knows nothing about " + key)
+		set(key, town[key])
 	kind = weather
 	look = Weather.LOOK[weather]
 	dice.seed = hash(club_name)
@@ -66,6 +83,13 @@ func build(levels: Dictionary, club_color: Color, away_color: Color, fill: float
 	_people(near_side, near_seats, fill, club_color, away_color)
 	if levels.stadium == 1:
 		_standing_fans(fill, club_color, away_color)
+	if not board.is_empty():
+		_scoreboard(levels.stadium)
+	if stand_name != "":
+		_name_stand(plan, stand_name)
+	if goose:
+		linesman = Goose.new()
+		add_child(linesman)
 	_weather()
 	_make_confetti(club_color)
 
@@ -301,6 +325,10 @@ func _rod(a: Vector3, b: Vector3, r: float, mat: Material, parent: Node3D = self
 func _boards(color: Color, club_name: String, level: int) -> void:
 	var words: Array[String] = [club_name.to_upper()]
 	words.append_array(SPONSORS)
+	if stand_name != "":
+		words[1] = stand_name.to_upper()
+	if packed:
+		words[5] = "HOSPITAL RADIO"
 	var spots: Array = []
 	for i in 6 if level == 1 else 11:
 		spots.append([Vector3(-46.0 + i * (18.4 if level == 1 else 9.2), 0.45, -37.2), 0.0])
@@ -321,6 +349,7 @@ func _boards(color: Color, club_name: String, level: int) -> void:
 			var face := QuadMesh.new()
 			face.size = Vector2(9.1, 0.88)
 			var m: ShaderMaterial = strip.duplicate()
+			strips.append(m)
 			m.set_shader_parameter("offset", i / float(words.size()))
 			m.set_shader_parameter("span", 1.0 / words.size())
 			Mesher.add(holder, face, m, Vector3(0, 0, 0.04))
@@ -553,11 +582,12 @@ func _append(st: SurfaceTool, mesh: ArrayMesh, part: int, arm: int, at: Vector3)
 ## At the smallest ground most people just stand behind the rail.
 func _standing_fans(fill: float, home: Color, away: Color) -> void:
 	var rail: Array[Transform3D] = []
-	for i in 150:
-		var x := -56.0 + i * 0.75
-		if absf(x) > 18.5:
-			rail.append(Transform3D(Basis(), Vector3(x, 0, -39.0 - dice.randf() * 1.5)))
-	_people(self, rail, fill * 0.55, home, away)
+	for deep in 5 if packed else 1:
+		for i in 150:
+			var x := -56.0 + i * 0.75
+			if absf(x) > 18.5:
+				rail.append(Transform3D(Basis(), Vector3(x, 0, -39.0 - deep * 0.9 - dice.randf() * 1.5)))
+	_people(self, rail, 0.95 if packed else fill * 0.55, home, away)
 	for x: float in [-1.0, 1.0]:
 		_rod(Vector3(x * 58, 1.0, -38.4), Vector3(x * 18, 1.0, -38.4), 0.03, steel)
 		for i in 9:
@@ -566,11 +596,26 @@ func _standing_fans(fill: float, home: Color, away: Color) -> void:
 # --- Lamps --------------------------------------------------------------
 
 func _lamp_mat() -> StandardMaterial3D:
-	var lamp := Mesher.paint(Color("fff6df"))
-	lamp.emission_enabled = true
-	lamp.emission = Color("f3f6ff")
-	lamp.emission_energy_multiplier = 0.6 + 9.0 * look.lamps
-	return lamp
+	if lamp_mat == null:
+		lamp_mat = Mesher.paint(Color("fff6df"))
+		lamp_mat.emission = Color("f3f6ff")
+		lamp_mat.emission_energy_multiplier = 0.6 + 9.0 * look.lamps
+		_light(lamps)
+	return lamp_mat
+
+func _light(on: bool) -> void:
+	lamp_mat.emission_enabled = on
+	lamp_mat.albedo_color = Color("fff6df") if on else Color("6d5a48")
+
+## The switch under the stand. Only does something in a ground that was built with its lamps lit.
+func switch(on: bool) -> void:
+	lamps = on
+	_light(on)
+	for l in beams:
+		l.visible = on
+	for m in strips:
+		m.set_shader_parameter("power", 1.5 if on else 0.03)
+	env.ambient_light_energy = look.ambient * (1.0 if on else 0.35)
 
 func _floodlights(level: int) -> void:
 	var high := 13.0 + level * 4.0
@@ -584,12 +629,13 @@ func _floodlights(level: int) -> void:
 				for i in 3 + level:
 					for j in 2:
 						Mesher.block(parent, Vector3(0.9, 0.7, 0.3), foot + Vector3((i - (2 + level) / 2.0) * 1.0, high + 0.4 + j * 0.8, -z * 0.2), lamp)
-			if look.lamps <= 0.0:
+			if look.lamps <= 0.0 or not lamps:
 				continue
 			## Four real lights give every player the four crossed shadows of a night match.
 			var l := SpotLight3D.new()
 			l.position = Vector3(x * 58, 34, z * 44)
 			add_child(l)
+			beams.append(l)
 			l.look_at(Vector3(x * 12, 0, z * 5))
 			l.spot_range = 130.0
 			l.spot_angle = 52.0
@@ -729,3 +775,69 @@ func _hills() -> void:
 	var m := Mesher.paint(tone, 1.0)
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	Mesher.add(self, st.commit(), m, Vector3(0, -2, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# --- Story --------------------------------------------------------------
+
+## Total dark, and then, here and there in the stand, people striking matches.
+func strike_match(k: int) -> void:
+	var flame := Mesher.paint(Color("ffdf9a"))
+	flame.emission_enabled = true
+	flame.emission = Color("ffb347")
+	flame.emission_energy_multiplier = 5.0
+	var s := SphereMesh.new()
+	s.radius = 0.09
+	s.height = 0.26
+	var t := seats[(k * 7919) % seats.size()]
+	Mesher.add(self, s, flame, t.origin + Vector3(0.22, 1.05, 0.25)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+## Four plates on four nails. It stands where it always stood until the stands grow past it, and then it goes up on the roof.
+func _scoreboard(level: int) -> void:
+	var b := Node3D.new()
+	b.position = board_at(level)
+	add_child(b)
+	scoreboard = b
+	var wood := Mesher.paint(Color("1f3a2c"), 0.9)
+	var frame := Mesher.paint(Color("e9e2cf"), 0.9)
+	Mesher.block(b, Vector3(11.0, 5.0, 0.3), Vector3(0, 0, 0), wood)
+	Mesher.block(b, Vector3(11.4, 0.25, 0.4), Vector3(0, 2.55, 0), frame)
+	Mesher.block(b, Vector3(11.4, 0.25, 0.4), Vector3(0, -2.55, 0), frame)
+	for x: float in [-1.0, 1.0]:
+		Mesher.block(b, Vector3(0.25, 5.3, 0.4), Vector3(x * 5.6, 0, 0), frame)
+		_rod(Vector3(x * 4.4, -b.position.y, -0.35), Vector3(x * 4.4, 0, -0.35), 0.16, steel, b)
+	_board_text(b, "TALLOW LANE", 1.75, 0.0, 0.011, Color("e9e2cf"))
+	for part: Array in [["HOME", -3.6], ["AWAY", 0.0], ["MIN", 3.6]]:
+		_board_text(b, part[0], 0.75, part[1], 0.0062, Color("b9c4b0"))
+		Mesher.block(b, Vector3(2.3, 2.1, 0.12), Vector3(part[1], -0.85, 0.2), frame)
+		plates.append(_board_text(b, "", -0.85, part[1], 0.017, Color("16211b"), 0.3))
+	set_board(board)
+
+static func board_at(level: int) -> Vector3:
+	return [Vector3(-31, 4.6, -46), Vector3(-47, 4.6, -46), Vector3(0, 14.4, -51), Vector3(0, 17.6, -50), Vector3(0, 27.6, -50)][level - 1]
+
+func _board_text(parent: Node3D, text: String, y: float, x: float, size: float, color: Color, z := 0.2) -> Label3D:
+	var t := Label3D.new()
+	t.text = text
+	t.font = UiKit.font(800)
+	t.font_size = 128
+	t.pixel_size = size
+	t.outline_size = 0
+	t.modulate = color
+	t.shaded = true
+	t.position = Vector3(x, y, z)
+	parent.add_child(t)
+	return t
+
+func set_board(numbers: Array) -> void:
+	board = numbers
+	for i in plates.size():
+		plates[i].text = str(numbers[i])
+
+func _name_stand(plan: Dictionary, text: String) -> void:
+	var t := _board_text(self, text.to_upper(), 0, 0, 0.011, Color.WHITE if club_mat.albedo_color.get_luminance() < 0.6 else Color("1a2320"))
+	var top: float = 0.8 + plan.far * RISE
+	var depth: float = plan.far * STEP
+	if plan.upper > 0:
+		t.position = Vector3(0, top + 2.9, -39.5 - depth + 4.4)
+		return
+	Mesher.block(self, Vector3(text.length() * 1.05 + 2.0, 1.7, 0.2), Vector3(0, top + 3.6, -39.5 - depth * 0.155 + 0.95), club_mat)
+	t.position = Vector3(0, top + 3.6, -39.5 - depth * 0.155 + 1.1)

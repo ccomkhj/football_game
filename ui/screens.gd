@@ -28,7 +28,7 @@ static func title(slots: Array, act: Callable) -> Control:
 	var made := _left(460)
 	var v: VBoxContainer = made[1]
 	v.add_child(UiKit.title("HOMETOWN", 132))
-	v.add_child(UiKit.words("The mill closed. The bank closed. The football club is still here.", 22, UiKit.CHALK))
+	v.add_child(UiKit.words("The mill closed. The bank closed. The football ground is still here.", 22, UiKit.CHALK))
 	v.add_child(Control.new())
 	var first: Button
 	for i in slots.size():
@@ -56,10 +56,25 @@ static func title(slots: Array, act: Callable) -> Control:
 	UiKit.focus(first)
 	return made[0]
 
+## Before a new club: the last night of the old one, to be played or skipped.
+static func prologue(begin: Callable, skip: Callable, back: Callable) -> Control:
+	var made := _left(620)
+	var v: VBoxContainer = made[1]
+	v.add_child(UiKit.title("THE LAST NINETEEN", 92))
+	v.add_child(UiKit.words("Twenty-three years ago. Tallow Lane against Kingsmere, the last night of the season. One-all, a full house, and one more goal for the title.", 22))
+	v.add_child(Control.new())
+	var go := UiKit.button("Play the last night", begin, true, 24)
+	UiKit.focus(go)
+	v.add_child(go)
+	v.add_child(UiKit.button("Skip to the new club", skip, false, 18))
+	v.add_child(UiKit.button("Back", back, false, 18))
+	return made[0]
+
 static func found_club(done: Callable, back: Callable, preview: Callable) -> Control:
 	var made := _left(560)
 	var v: VBoxContainer = made[1]
-	v.add_child(UiKit.title("Your club", 72))
+	v.add_child(UiKit.title("Twenty-three years later", 72))
+	v.add_child(UiKit.words("Your grandfather has left you a key. It opens a football ground: one old stand, a bumpy pitch, a scoreboard nobody has touched, and no club. The name on the gate has rusted off. What should it say?", 18, UiKit.CHALK, 600))
 	v.add_child(UiKit.label("Name", 16, UiKit.MUTED))
 	var name_box := LineEdit.new()
 	name_box.text = "Riverside FC"
@@ -244,6 +259,9 @@ static func match_report(sim: MatchSim, side: int, report: Dictionary, done: Cal
 		r.add_child(UiKit.grow(UiKit.label(line[0], 17, UiKit.MUTED)))
 		r.add_child(UiKit.label(UiKit.money(line[1]), 17, UiKit.CHALK if line[1] >= 0 else UiKit.BAD, 600))
 	right.add_child(UiKit.label("%+d fans" % report.fans, 17, UiKit.GRASS if report.fans >= 0 else UiKit.BAD, 600))
+	var asked: Dictionary = report.get("favour", {})
+	if not asked.is_empty():
+		right.add_child(UiKit.words(asked.text, 16, UiKit.GRASS if asked.done else UiKit.MUTED))
 	right.add_child(UiKit.title("Who improved", 26, UiKit.GOLD))
 	for g: Dictionary in report.growth.slice(0, 5):
 		right.add_child(UiKit.label("%s   %s +%.1f, now %d" % [g.name, g.attr, g.gain, int(g.now)], 17))
@@ -289,7 +307,7 @@ static func season_end(club: Club, done: Callable) -> Control:
 			UiKit.focus(b)
 	return made[0]
 
-static func pause_menu(resume: Callable, other: Callable, quit: Callable) -> Control:
+static func pause_menu(resume: Callable, other: Callable, quit: Callable, quit_text := "Forfeit match, 0-3") -> Control:
 	var made := _centre(420)
 	var v: VBoxContainer = made[1]
 	v.add_child(UiKit.title("Paused", 48))
@@ -297,6 +315,7 @@ static func pause_menu(resume: Callable, other: Callable, quit: Callable) -> Con
 	v.add_child(b)
 	for w: String in ["Settings", "How to play"]:
 		v.add_child(UiKit.button(w, func() -> void: other.call(w.to_lower())))
-	v.add_child(UiKit.button("Forfeit match, 0-3", quit))
+	if quit.is_valid():
+		v.add_child(UiKit.button(quit_text, quit))
 	UiKit.focus(b)
 	return made[0]

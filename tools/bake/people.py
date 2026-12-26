@@ -18,7 +18,7 @@ M = "macrodetails/"
 PEOPLE = {
     "edith": {"shape": {"expression/units/caucasian/mouth-corner-puller": 0.35, M + "caucasian-female-old": .9, M + "caucasian-female-young": .1, M + "universal-female-old-averagemuscle-averageweight": 1, "mouth/mouth-angles-up": .5, "nose/nose-point-up": .3},
               "skin": "old_caucasian_female", "wear": ["female_elegantsuit01", "shoes03"], "hair": "ponytail01", "brow": 11, "tint": "c9c7c2", "pose": "idle"},
-    "walt": {"shape": {"expression/units/caucasian/mouth-corner-puller": 0.4, M + "african-male-old": .85, M + "african-male-young": .15, M + "universal-male-old-averagemuscle-averageweight": 1, "mouth/mouth-angles-up": .6, "cheek/l-cheek-bones-incr": .4, "cheek/r-cheek-bones-incr": .4},
+    "wim": {"shape": {"expression/units/caucasian/mouth-corner-puller": 0.4, M + "african-male-old": .85, M + "african-male-young": .15, M + "universal-male-old-averagemuscle-averageweight": 1, "mouth/mouth-angles-up": .6, "cheek/l-cheek-bones-incr": .4, "cheek/r-cheek-bones-incr": .4},
              "skin": "middleage_african_male", "wear": ["male_worksuit01", "fedora01", "shoes04"], "hair": None, "brow": 8, "tint": "b5b1aa", "pose": "idle"},
     "vane": {"shape": {M + "caucasian-male-old": .45, M + "caucasian-male-young": .55, M + "universal-male-young-averagemuscle-averageweight": 1, "nose/nose-hump-incr": .5, "chin/chin-width-decr": .4, "cheek/l-cheek-bones-incr": .6, "cheek/r-cheek-bones-incr": .6, "head/head-fat-decr": .5},
              "skin": "middleage_caucasian_male", "wear": ["male_elegantsuit01", "shoes03"], "hair": "short04", "brow": 12, "tint": "5b5650", "pose": "idle"},

@@ -3,6 +3,7 @@ extends Node
 ## Sound for a match: the crowd's mood, the terrace song, and everything that is hit.
 const DIR := "res://assets/audio/"
 const SHOTS := {"kick": -8.0, "shot": -4.0, "tackle": -8.0, "post": -4.0, "net": -5.0, "whistle": -13.0, "whistle_long": -12.0, "goal": -3.0, "ooh": -9.0, "groan": -10.0, "quest": -8.0}
+const FOLEY := {"crack": -2.0, "clunk": -2.0, "honk": -4.0, "drum": -3.0} ## made from code, for the story
 
 var crowd: AudioStreamPlayer
 var song: AudioStreamPlayer
@@ -32,11 +33,21 @@ func _ready() -> void:
 	for key: String in SHOTS:
 		players[key] = voice(self, key, "Sound", SHOTS[key])
 		players[key].max_polyphony = 4
+	for key: String in FOLEY:
+		players[key] = AudioStreamPlayer.new()
+		players[key].stream = Foley.sound(key)
+		players[key].bus = "Sound"
+		add_child(players[key])
+
+## Every voice in the ground stops at once.
+func silence(on := true) -> void:
+	crowd.stream_paused = on
+	song.stream_paused = on
 
 func hit(kind: String, loud := 1.0) -> void:
 	var p: AudioStreamPlayer = players[kind]
 	var people := kind in ["goal", "ooh", "groan"]
-	p.volume_db = SHOTS[kind] + linear_to_db(maxf(0.05, loud * (size if people else 1.0)))
+	p.volume_db = SHOTS.get(kind, FOLEY.get(kind, 0.0)) + linear_to_db(maxf(0.05, loud * (size if people else 1.0)))
 	p.pitch_scale = randf_range(0.97, 1.03) if people or kind == "whistle" else randf_range(0.93, 1.07)
 	p.play()
 

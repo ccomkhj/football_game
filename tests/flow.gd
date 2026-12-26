@@ -29,6 +29,18 @@ func _finish_scene(s: StoryScreen) -> void:
 	assert(s.ended, "a scene never ended")
 	s.done.emit(s.choice)
 
+func _finish_stage(s: StoryScene) -> void:
+	s._close_card()
+	for i in 400:
+		if s.over:
+			return
+		if s.play.asked.is_empty():
+			s.advance()
+		else:
+			s.asked_at = -1000
+			s._choose(randi() % s.play.asked.size())
+	assert(false, "a scene never ended")
+
 func _run() -> void:
 	main = load("res://main.tscn").instantiate()
 	main.folder = "user://flow_"
@@ -40,8 +52,9 @@ func _run() -> void:
 	root.add_child(main)
 	await process_frame
 	check(_press("Settings") and _press("Done") and _press("How to play") and _press("Got it") and _press("Credits") and _press("Back"), "title screens open and close")
-	check(_press("New club") and _press("Take the keys"), "a club can be founded")
+	check(_press("New club") and _press("Skip to") and _press("Take the keys"), "a club can be founded")
 	var beats := 0
+	var stages := 0
 	var chapters := 0
 	var endings := 0
 	var matches := 0
@@ -54,6 +67,9 @@ func _run() -> void:
 			elif screen.me != null: chapters += 1
 			else: beats += 1
 			_finish_scene(screen)
+		elif screen is StoryScene:
+			stages += 1
+			_finish_stage(screen)
 		elif screen is Hub:
 			if main.club.league.season == 3:
 				break
@@ -85,7 +101,8 @@ func _run() -> void:
 		else:
 			reports += 1
 	check(matches == 28, "two seasons were played, %d matches" % matches)
-	check(beats >= 8, "the main story moved on, %d scenes" % beats)
+	check(stages >= 15, "the main story moved on, %d scenes" % stages)
+	check(beats >= 8, "and so did the fight for the ground, %d scenes" % beats)
 	check(chapters >= 25 and endings >= 10, "players had %d scenes and finished %d quests" % [chapters, endings])
 	check(Club.load_from("user://flow_club_1.json").league.season == 3, "the save is up to date")
 	main.club.cash = 1000000

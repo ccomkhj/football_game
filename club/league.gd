@@ -4,9 +4,12 @@ extends RefCounted
 const SIZE := 8
 const ROUNDS := 14
 const LOWEST := 5
-const RIVAL := "Kingsmere United"
 ## Average player level in divisions 1 to 5.
 const LEVEL := {1: 82.0, 2: 74.0, 3: 66.0, 4: 58.0, 5: 50.0}
+## Kingsmere have a team in every other division. They are always the strongest club in it, and always the last match of the season.
+const RIVAL := {1: "Kingsmere", 3: "Kingsmere II", 5: "Kingsmere III"}
+const RIVAL_SHIRT := "1b2f6b"
+const RIVAL_AT := 6
 
 var season := 1
 var division := LOWEST
@@ -20,17 +23,26 @@ static func start(season_no: int, div: int, club_name: String, shirt: String) ->
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s/%d/%d" % [club_name, season_no, div])
 	var towns := Names.TOWNS.duplicate()
+	towns.erase("Kingsmere")
 	l.clubs.append(_entry(club_name, shirt, 0.0))
 	while l.clubs.size() < SIZE:
+		if l.clubs.size() == RIVAL_AT and RIVAL.has(div):
+			l.clubs.append(rival(div))
+			continue
 		var town: String = towns.pop_at(rng.randi() % towns.size())
 		if club_name.begins_with(town):
 			continue
-		var spread := lerpf(-4.0, 4.5, (l.clubs.size() - 1) / float(SIZE - 2))
+		var rank := l.clubs.size() - 1
+		if RIVAL.has(div) and rank == SIZE - 2:
+			rank = RIVAL_AT - 1
+		var spread := lerpf(-4.0, 4.5, rank / float(SIZE - 2))
 		l.clubs.append(_entry(town + " " + Names.SUFFIX[rng.randi() % Names.SUFFIX.size()],
 			Names.KITS[rng.randi() % Names.KITS.size()], LEVEL[div] + spread))
-	if div == 1: ## Harlow Vane's club waits at the top, the strongest of them all.
-		l.clubs[SIZE - 1] = _entry(RIVAL, "20242c", LEVEL[1] + 5.5)
 	return l
+
+## Kingsmere's team in a division, before a ball is kicked.
+static func rival(div: int) -> Dictionary:
+	return _entry(RIVAL[div], RIVAL_SHIRT, LEVEL[div] + 4.5)
 
 static func _entry(name: String, shirt: String, level: float) -> Dictionary:
 	return {"name": name, "shirt": shirt, "level": level, "p": 0, "w": 0, "d": 0, "l": 0, "gf": 0, "ga": 0, "pts": 0, "form": []}

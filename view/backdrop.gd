@@ -14,9 +14,9 @@ var close := false
 var t := 0.0
 const SPOT := Vector2(6.0, 4.0)
 
-func build(levels: Dictionary, shirt: String, fill: float, title: String, weather := "afternoon") -> void:
+func build(levels: Dictionary, shirt: String, fill: float, title: String, weather := "afternoon", town := {}) -> void:
 	add_child(stadium)
-	stadium.build(levels, Color(shirt), Color.WHITE, fill, title, weather)
+	stadium.build(levels, Color(shirt), Color.WHITE, fill, title, weather, town)
 	stadium.near_side.visible = true
 	add_child(cam)
 	cam.far = 3000.0

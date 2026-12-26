@@ -23,6 +23,7 @@ var best_division := League.LOWEST
 var champions := false
 var sponsor := "Mill Lane"
 var history: Array[Dictionary] = []
+var story := Story.new()
 
 static func found(club_name: String, shirt_hex: String, shirt_pattern := Kit.Pattern.PLAIN) -> Club:
 	assert(club_name.strip_edges() != "")
@@ -117,6 +118,16 @@ func sheet() -> TeamSheet:
 		s.cards.append(player(id))
 	return s
 
+## What the story has done to your ground. Goes to Stadium.build.
+func look() -> Dictionary:
+	var names := {"osei": "The Osei Stand", "eight": "The Eight Hundred", "both": "The Osei and Rook Stand"}
+	return {"lamps": story.over(), "goose": true, "stand_name": names.get(story.flags.get("stand", ""), ""),
+		"board": [story.night.home, story.night.away, 71] if not story.over() else [story.ending.home, story.ending.away, 90]}
+
+## Your floodlights stay dark until the last nineteen minutes have been played.
+func weather(here := true) -> String:
+	return Weather.pick("%s/%d/%d" % [name, league.season, league.round_no], league.round_no, story.over() or not here)
+
 func kit() -> Kit:
 	return Kit.make(Color(shirt), Color.WHITE if Color(shirt).get_luminance() < 0.6 else Color("20242c"), pattern, sponsor)
 
@@ -127,7 +138,9 @@ func rating() -> int:
 	return roundi(total / 11.0)
 
 func opponent_sheet(index: int) -> TeamSheet:
-	var c := league.clubs[index]
+	return _sheet_of(league.clubs[index], league.division)
+
+func _sheet_of(c: Dictionary, division: int) -> TeamSheet:
 	var s := TeamSheet.new()
 	s.name = c.name
 	s.kit = League.kit_of(c)
@@ -145,7 +158,43 @@ func opponent_sheet(index: int) -> TeamSheet:
 		p.hair = rng.randi() % 5
 		fill_attrs(p, rng, c.level + [-7.0, 0.0, 5.0][Settings.level])
 		s.cards.append(p)
+	_add_old_friend(s, division)
 	return s
+
+## Kingsmere's first team, for the last nineteen minutes. You can play them again from any division.
+func rival_sheet() -> TeamSheet:
+	return _sheet_of(League.rival(1), 1)
+
+## If you let your first academy player go to Kingsmere, that is who you meet there: the same person, a little better every season.
+func _add_old_friend(s: TeamSheet, division: int) -> void:
+	if not story.flags.has("sold_kid") or s.name != League.RIVAL[1] or division != 1:
+		return
+	var kid := story.card("kid")
+	for i in range(10, -1, -1):
+		if s.cards[i].role == kid.role:
+			kid.number = s.cards[i].number
+			kid.attrs = s.cards[i].attrs
+			s.cards[i] = kid
+			return
+
+## A player leaves the club. The academy covers the gap if the squad would be short. The rest of your eleven stays as you picked it.
+func release(id: int) -> void:
+	var gone := player(id)
+	squad.erase(gone)
+	focus.erase(id)
+	if squad.filter(func(q: PlayerCard) -> bool: return q.role == gone.role).size() < SQUAD_SHAPE[gone.role]:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("%s/release/%d" % [name, id])
+		var young := _new_player(rng, gone.role, 40.0 + levels.academy * 4.0, 18, Facilities.potential_floor(levels.academy))
+		young.homegrown = true
+		Quests.assign(young, squad.map(func(q: PlayerCard) -> String: return q.story))
+		squad.append(young)
+	var slot := lineup.find(id)
+	if slot < 0:
+		return
+	var spare := squad.filter(func(q: PlayerCard) -> bool: return q.role == gone.role and not q.id in lineup)
+	spare.sort_custom(func(a: PlayerCard, b: PlayerCard) -> bool: return a.overall() > b.overall())
+	lineup[slot] = spare[0].id
 
 # --- Money --------------------------------------------------------------
 
@@ -369,7 +418,7 @@ func _sign(p: PlayerCard) -> void:
 # --- Saving -------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": SAVE_VERSION, "name": name, "shirt": shirt, "cash": cash, "fans": fans, "levels": levels.duplicate(),
+	return {"version": SAVE_VERSION, "story": story.to_dict(), "name": name, "shirt": shirt, "cash": cash, "fans": fans, "levels": levels.duplicate(),
 		"squad": squad.map(func(p: PlayerCard) -> Dictionary: return p.to_dict()),
 		"prospects": prospects.map(func(p: PlayerCard) -> Dictionary: return p.to_dict()),
 		"lineup": lineup.duplicate(), "league": league.to_dict(), "next_id": next_id, "history": history,
@@ -393,7 +442,9 @@ static func from_dict(d: Dictionary) -> Club:
 	for id: float in d.lineup:
 		c.lineup.append(int(id))
 	c.league = League.from_dict(d.league)
-	c.history.assign(d.history)
+	for h: Dictionary in d.history:
+		c.history.append({"season": int(h.season), "division": int(h.division), "position": int(h.position)})
+	c.story = Story.from_dict(d.get("story", {}))
 	c.pattern = int(d.pattern) as Kit.Pattern
 	for pair: Array in d.focus:
 		c.focus[int(pair[0])] = pair[1]

@@ -25,6 +25,13 @@ var star: PlayerCard
 var announced := {} ## players whose quest was completed in this match
 var quest_card: PlayerCard
 var quest_t := 0.0
+var station := "ROOF RADIO"
+var on_air := "" ## what the commentator is saying
+var air_t := 0.0
+var verse := "" ## the song, sung by the crowd
+var verse_t := 0.0
+var caption := "" ## a line of the story over the match
+var bare := false ## show only words, for the moment the lights are out
 var bold := UiKit.head(800)
 var semi := UiKit.head(600)
 var plain := UiKit.font(500)
@@ -37,6 +44,15 @@ func say(text: String, seconds := 1.8, color := UiKit.CHALK) -> void:
 	toast = text
 	toast_t = seconds
 	toast_color = color
+
+func speak(text: String) -> void:
+	if text != "":
+		on_air = text
+		air_t = 3.0 + text.length() * 0.045
+
+func sing(text: String, seconds := 5.0) -> void:
+	verse = text
+	verse_t = seconds
 
 func card(text: String, seconds: float) -> void:
 	card_text = text
@@ -51,7 +67,7 @@ func goal(g: Dictionary, by: SimPlayer) -> void:
 	scored_t = 5.0
 
 func _process(dt: float) -> void:
-	for key: String in ["toast_t", "card_t", "wipe_t", "scored_t", "quest_t"]:
+	for key: String in ["toast_t", "card_t", "wipe_t", "scored_t", "quest_t", "air_t", "verse_t"]:
 		set(key, maxf(0.0, get(key) - dt))
 	if sim.phase == MatchSim.Phase.PLAY:
 		hint_t = maxf(0.0, hint_t - dt)
@@ -88,6 +104,9 @@ func _draw() -> void:
 	if intro:
 		_intro()
 		return
+	_words()
+	if bare:
+		return
 	_score()
 	if replaying:
 		_slab(Vector2(40, size.y - 92), 150, 44, UiKit.GOLD)
@@ -111,6 +130,27 @@ func _draw() -> void:
 			var w: float = size.x * [0.42, 0.10, 0.03][i]
 			var at: float = x + size.x * [0.0, 0.43, 0.54][i]
 			draw_colored_polygon(PackedVector2Array([Vector2(at + 160, 0), Vector2(at + w + 160, 0), Vector2(at + w - 160, size.y), Vector2(at - 160, size.y)]), c)
+
+## The radio, the song and the story.
+func _words() -> void:
+	if air_t > 0.0 and not replaying:
+		var a := minf(1.0, air_t * 2.0)
+		var w := 430.0
+		var tall := plain.get_multiline_string_size(on_air, HORIZONTAL_ALIGNMENT_LEFT, w - 40, 20).y
+		var r := Rect2(40, 96, w, tall + 52) ## under the score, clear of the quests
+		draw_style_box(UiKit.box(Color(UiKit.INK, 0.86 * a), 0, 8), r)
+		draw_circle(r.position + Vector2(26, 24), 5.0, Color(UiKit.BAD, a * (0.6 + 0.4 * sin(Time.get_ticks_msec() * 0.006))))
+		_text(r.position + Vector2(40, 30), station, 15, Color(UiKit.GOLD, a))
+		draw_multiline_string(plain, r.position + Vector2(20, 58), on_air, HORIZONTAL_ALIGNMENT_LEFT, w - 40, 20, -1, Color(UiKit.CHALK, a))
+	if verse_t > 0.0 and not replaying:
+		var a := minf(1.0, verse_t * 1.5)
+		var y := size.y * 0.72
+		for off: Vector2 in [Vector2(2, 3), Vector2.ZERO]:
+			draw_string(bold, Vector2(0, y) + off, verse, HORIZONTAL_ALIGNMENT_CENTER, size.x, 38, Color(0, 0, 0, 0.6 * a) if off != Vector2.ZERO else Color(UiKit.GOLD, a))
+	if caption != "":
+		var lines := caption.split("\n")
+		for i in lines.size():
+			draw_string(bold, Vector2(0, size.y * 0.46 + i * 52.0), lines[i], HORIZONTAL_ALIGNMENT_CENTER, size.x, 34, UiKit.CHALK)
 
 func _score() -> void:
 	var at := Vector2(40, 34)

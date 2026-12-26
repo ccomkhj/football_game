@@ -16,7 +16,8 @@ const LOOK := {
 }
 
 ## The same fixture always gets the same weather. Winter rounds can bring snow.
-static func pick(key: String, round_no: int) -> String:
+## A ground without working lamps plays before dark.
+static func pick(key: String, round_no: int, lamps := true) -> String:
 	if key.ends_with("/1/0"):
 		return "afternoon" ## the first day is a bright one
 	var roll := absi(hash("weather/" + key)) % 100
@@ -24,7 +25,7 @@ static func pick(key: String, round_no: int) -> String:
 		return "snow"
 	if roll < 30: return "afternoon"
 	if roll < 52: return "dusk"
-	if roll < 80: return "night"
+	if roll < 80: return "night" if lamps else "dusk"
 	return "rain"
 
 static func title(kind: String) -> String:

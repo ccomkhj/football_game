@@ -11,7 +11,7 @@ We will not beat EA on licences, animation budget or player likenesses, so we do
 | Response | EA forum posts on FC 26 and FC 27 report late turns and late passes | A command acts on the next simulation tick. A command given just before the ball arrives is kept and played first time |
 | Fairness | Players suspect hidden help for one side | One rule set for both teams. No comeback boost. A test plays mirrored teams and fails on bias |
 | Progress | Collect player cards, then gamble on upgrades | Players grow from what they did in the match. Nothing is sold and no upgrade is a gamble |
-| Belonging | The squad is a card collection | One club, one ground, eighteen people with a story. You see it grow from the pitch |
+| Belonging | The squad is a card collection | One club, one ground, eighteen people with a story, and a town that remembers. You see it grow from the pitch |
 
 Evidence is thin on FC Online itself. The complaints we found are mostly about the console games, and they are player opinions. Test these claims with real FC Online players before spending on them.
 
@@ -22,6 +22,14 @@ Evidence is thin on FC Online itself. The complaints we found are mostly about t
 3. Gate money comes in. Attendance depends on fans, results and stadium size.
 4. Spend it on one of four facilities.
 5. Walk out for the next match and see the change.
+
+## The story
+
+[STORY.md](STORY.md) runs from the first division to the last. It has three rules that keep it out of the way of the football.
+
+- It reads results and never changes them. No match is scripted, no team is helped, and the two special matches use the same simulation as the rest.
+- It never blocks. You can skip any scene, lose any match and go down a division, and the story still reaches its end.
+- It stays short. At most one scene plays between two matches, and most take under a minute.
 
 ## Each facility must change a match
 

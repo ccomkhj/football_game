@@ -8,6 +8,8 @@ const BUFFER := 460 ## ticks kept for replays
 const REPLAYS := [[190, 45, 0.62], [85, 30, 0.34]]
 const INTRO := [3.6, 4.6, 3.0]
 const BALL_R := 0.125
+const GOOSE_EVERY := [40.0, 95.0] ## seconds between two opinions of the goose
+const GOOSE_LATE := 2.5 ## and how long after a real offside it notices
 
 var sim: MatchSim
 var side := 0
@@ -38,12 +40,17 @@ var paused := false
 var over := false
 var autoplay := false ## the computer plays both sides, for tools
 var skip_intro := false
+var radio: Radio ## null when nobody is on the roof
+var live_board := false ## the scoreboard follows this match
+var shown_board := []
+var old_ball := false
+var honk_in := 30.0
 
-func setup(match_sim: MatchSim, my_side: int, levels: Dictionary, fill: float, weather := "afternoon") -> void:
+func setup(match_sim: MatchSim, my_side: int, levels: Dictionary, fill: float, weather := "afternoon", town := {}) -> void:
 	sim = match_sim
 	side = my_side
 	add_child(stadium)
-	stadium.build(levels, sim.sheets[0].kit.shirt, sim.sheets[1].kit.shirt, fill, sim.sheets[0].name, weather)
+	stadium.build(levels, sim.sheets[0].kit.shirt, sim.sheets[1].kit.shirt, fill, sim.sheets[0].name, weather, town)
 	ball_mesh = _ball()
 	for p in sim.players:
 		var f := Footballer.new()
@@ -82,7 +89,7 @@ func _ball() -> MeshInstance3D:
 	sphere.height = BALL_R * 2.0
 	var skin := ShaderMaterial.new()
 	skin.shader = load("res://view/shaders/ball.gdshader")
-	return Mesher.add(self, sphere, skin)
+	return Mesher.add(self, sphere, Mesher.paint(Color("9a5a2c"), 0.7) if old_ball else skin)
 
 func _ring(inner: float, outer: float, color: Color) -> MeshInstance3D:
 	var ring := TorusMesh.new()
@@ -112,6 +119,7 @@ func _physics_process(dt: float) -> void:
 	sim.tick()
 	_record()
 	_react()
+	_town(dt)
 	if sim.phase == MatchSim.Phase.GOAL:
 		goal_tick += 1
 		if sim.phase_t > 2.9 and not replay_done:
@@ -142,6 +150,37 @@ func _run_replay() -> void:
 		hud.wipe()
 		human.was["s"] = true
 
+func _say(moment: String, more := {}) -> void:
+	if radio != null:
+		hud.speak(radio.line(moment, more))
+
+## The goose, the scoreboard and the quiet spells.
+func _town(dt: float) -> void:
+	if stadium.linesman != null:
+		stadium.linesman.follow(sim.ball.pos.x, dt)
+		if sim.phase == MatchSim.Phase.PLAY:
+			honk_in -= dt
+		if honk_in <= 0.0:
+			honk_in = randf_range(GOOSE_EVERY[0], GOOSE_EVERY[1])
+			stadium.linesman.honk()
+			sfx.hit("honk", 0.7)
+			if radio != null and radio.since > 6.0 and randf() < 0.5:
+				_say("goose")
+	if live_board:
+		var now := [sim.score[0], sim.score[1], mini(int(sim.clock), 90)]
+		if now != shown_board:
+			shown_board = now
+			stadium.set_board(now)
+	if radio == null:
+		return
+	radio.since += dt
+	var lead := sim.score[side] - sim.score[1 - side]
+	if sim.clock > 80.0 and not radio.late:
+		radio.late = true
+		_say("late_up" if lead > 0 else ("late_down" if lead < 0 else "late_level"))
+	elif radio.since > 14.0 and sim.phase == MatchSim.Phase.PLAY:
+		_say("quiet")
+
 func _react() -> void:
 	for e in sim.events:
 		match e.type:
@@ -155,18 +194,28 @@ func _react() -> void:
 				sfx.hit("ooh")
 				buzz = 0.85
 				jolt = 0.5
+				_say("post")
 			"save":
 				buzz = 0.75
 				sfx.hit("ooh", 0.8)
+				_say("save_us" if sim.last_touch != null and sim.last_touch.team == side else "save_them")
 			"whistle":
 				sfx.hit("whistle")
 				hud.say(e.text)
+				if e.text == "Offside":
+					_say("offside")
+					honk_in = GOOSE_LATE
+				elif e.text.begins_with("Yellow"):
+					_say("yellow")
 			"restart":
 				if e.kind == MatchSim.Restart.GOAL_KICK and sim.shot_by != null and absf(sim.ball_prev.z) < 9.0 and sim.stats[sim.shot_by.team].shots > 0:
 					sfx.hit("ooh", 0.7)
 			"whistle_long":
 				sfx.hit("whistle_long")
 				hud.card("Half time" if sim.half == 1 else "Full time", 2.4)
+				if sim.half == 1:
+					var lead := sim.score[side] - sim.score[1 - side]
+					_say("half_up" if lead > 0 else ("half_down" if lead < 0 else "half_level"))
 			"kickoff":
 				sfx.hit("whistle", 0.8)
 				replay_done = false
@@ -185,6 +234,8 @@ func _goal(e: Dictionary) -> void:
 	if e.team == 0:
 		stadium.celebrate(sim.ball.pos.x)
 	hud.goal(sim.goals.back(), scorer)
+	var g: Dictionary = sim.goals.back()
+	_say("goal_us" if g.team == side else "goal_them", {"scorer": g.scorer.split(" ")[0]})
 
 func _record() -> void:
 	var men := []
@@ -398,3 +449,4 @@ func _kick_off() -> void:
 	hud.wipe()
 	_broadcast(1.0)
 	sfx.hit("whistle")
+	_say("kickoff")
