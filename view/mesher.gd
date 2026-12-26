@@ -44,3 +44,13 @@ static func block(parent: Node3D, size: Vector3, at: Vector3, mat: Material) -> 
 	var b := BoxMesh.new()
 	b.size = size
 	return add(parent, b, mat, at)
+
+static var _eye: StandardMaterial3D
+
+static func eye_material() -> StandardMaterial3D:
+	if _eye == null:
+		_eye = StandardMaterial3D.new()
+		_eye.albedo_texture = load("res://assets/players/eyes.jpg")
+		_eye.roughness = 0.08
+		_eye.metallic_specular = 0.6
+	return _eye

@@ -1,0 +1,307 @@
+{
+ "clips": {
+  "walk": {
+   "seconds": 0.8,
+   "speed": 1.786
+  },
+  "jog": {
+   "seconds": 0.8,
+   "speed": 2.892
+  },
+  "run": {
+   "seconds": 0.8,
+   "speed": 3.736
+  },
+  "sprint": {
+   "seconds": 0.8,
+   "speed": 4.8
+  },
+  "idle": {
+   "seconds": 4.0,
+   "speed": 0.0
+  },
+  "shoot": {
+   "seconds": 0.9,
+   "speed": 0.0,
+   "hit": 0.3
+  },
+  "pass": {
+   "seconds": 0.5667,
+   "speed": 0.0,
+   "hit": 0.2
+  },
+  "jump": {
+   "seconds": 1.2667,
+   "speed": 0.0,
+   "hit": 0.833
+  },
+  "ready": {
+   "seconds": 1.0,
+   "speed": 0.0
+  },
+  "tackle": {
+   "seconds": 0.4667,
+   "speed": 0.0,
+   "hit": 0.12
+  },
+  "slide": {
+   "seconds": 0.5,
+   "speed": 0.0
+  },
+  "down": {
+   "seconds": 1.0,
+   "speed": 0.0
+  },
+  "dive_l": {
+   "seconds": 0.8,
+   "speed": 0.0
+  },
+  "dive_r": {
+   "seconds": 0.8,
+   "speed": 0.0
+  },
+  "hold": {
+   "seconds": 0.5,
+   "speed": 0.0
+  },
+  "throw": {
+   "seconds": 0.5,
+   "speed": 0.0,
+   "hit": 0.1
+  },
+  "throw_ready": {
+   "seconds": 0.4,
+   "speed": 0.0
+  },
+  "cheer_run": {
+   "seconds": 0.8,
+   "speed": 2.892
+  },
+  "cheer_jump": {
+   "seconds": 1.2667,
+   "speed": 0.0
+  },
+  "cheer_arms": {
+   "seconds": 0.9,
+   "speed": 0.0
+  },
+  "clap": {
+   "seconds": 0.3333,
+   "speed": 0.0
+  },
+  "crossed": {
+   "seconds": 2.8,
+   "speed": 0.0
+  },
+  "sad": {
+   "seconds": 0.5,
+   "speed": 0.0
+  }
+ },
+ "tones": [
+  [
+   0.9332,
+   0.7218,
+   0.5967
+  ],
+  [
+   0.3716,
+   0.2387,
+   0.1655
+  ],
+  [
+   0.8378,
+   0.6581,
+   0.5543
+  ],
+  [
+   0.8658,
+   0.669,
+   0.5529
+  ],
+  [
+   0.539,
+   0.3459,
+   0.2392
+  ],
+  [
+   0.9623,
+   0.7441,
+   0.615
+  ],
+  [
+   0.3165,
+   0.2032,
+   0.1408
+  ],
+  [
+   0.7844,
+   0.6065,
+   0.5015
+  ],
+  [
+   0.8046,
+   0.6318,
+   0.5325
+  ],
+  [
+   0.9133,
+   0.7063,
+   0.5838
+  ],
+  [
+   0.4461,
+   0.2863,
+   0.1981
+  ],
+  [
+   0.7075,
+   0.5455,
+   0.4509
+  ],
+  [
+   0.7528,
+   0.5914,
+   0.4981
+  ],
+  [
+   0.9804,
+   0.7595,
+   0.6281
+  ],
+  [
+   0.6319,
+   0.4053,
+   0.28
+  ],
+  [
+   0.4089,
+   0.2626,
+   0.182
+  ],
+  [
+   0.835,
+   0.6452,
+   0.5333
+  ],
+  [
+   0.7116,
+   0.559,
+   0.4707
+  ],
+  [
+   0.8875,
+   0.6863,
+   0.567
+  ],
+  [
+   0.5026,
+   0.3225,
+   0.2231
+  ]
+ ],
+ "looks": [
+  {
+   "hair": "short02",
+   "beard": 0.25,
+   "brow": 1
+  },
+  {
+   "hair": "",
+   "beard": 0.3,
+   "brow": 9
+  },
+  {
+   "hair": "short04",
+   "beard": 0.0,
+   "brow": 3
+  },
+  {
+   "hair": "short04",
+   "beard": 0.8,
+   "brow": 9
+  },
+  {
+   "hair": "afro01",
+   "beard": 0.15,
+   "brow": 4
+  },
+  {
+   "hair": "short01",
+   "beard": 0.0,
+   "brow": 12
+  },
+  {
+   "hair": "",
+   "beard": 0.75,
+   "brow": 8
+  },
+  {
+   "hair": "short01",
+   "beard": 0.5,
+   "brow": 9
+  },
+  {
+   "hair": "short01",
+   "beard": 0.0,
+   "brow": 1
+  },
+  {
+   "hair": "",
+   "beard": 0.6,
+   "brow": 5
+  },
+  {
+   "hair": "afro01",
+   "beard": 0.0,
+   "brow": 9
+  },
+  {
+   "hair": "short02",
+   "beard": 0.3,
+   "brow": 8
+  },
+  {
+   "hair": "",
+   "beard": 0.1,
+   "brow": 9
+  },
+  {
+   "hair": "short04",
+   "beard": 0.0,
+   "brow": 4
+  },
+  {
+   "hair": "short01",
+   "beard": 0.35,
+   "brow": 1
+  },
+  {
+   "hair": "",
+   "beard": 0.0,
+   "brow": 4
+  },
+  {
+   "hair": "short02",
+   "beard": 0.95,
+   "brow": 12
+  },
+  {
+   "hair": "short02",
+   "beard": 0.2,
+   "brow": 8
+  },
+  {
+   "hair": "short01",
+   "beard": 0.1,
+   "brow": 3
+  },
+  {
+   "hair": "",
+   "beard": 0.5,
+   "brow": 1
+  }
+ ],
+ "hip": 0.9378,
+ "head": 1.5927
+}

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Runs the real game in a window, saves screenshots and frame times.
 ## godot --path . -s tools/shots.gd -- <output folder> <scene> [facility level]
-## Scenes: start, hub, match, goal, report, season, keys
+## Scenes: title, story, hub, intro, match, goal, report, season, keys, weather
 var out := ""
 var scene := ""
 var level := 1
@@ -14,8 +14,8 @@ func _init() -> void:
 	level = int(args[2]) if args.size() > 2 else 1
 	_run.call_deferred()
 	## A script error ends _run early, so never wait longer than this.
-	create_timer(45.0).timeout.connect(func() -> void:
-		print("ERROR: gave up after 45 seconds")
+	create_timer(90.0).timeout.connect(func() -> void:
+		print("ERROR: gave up after 90 seconds")
 		quit(1))
 
 func _shot(tag: String) -> void:
@@ -32,12 +32,20 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
 	main.autoplay = scene != "keys"
 	main.half_seconds = 180.0
-	if scene != "start":
+	main.folder = "user://shots_"
+	main.skip_intro = scene != "intro"
+	if scene != "title":
 		var c := Club.found("Riverside FC", "c8102e")
 		for k: String in c.levels:
 			c.levels[k] = level
 		c.fans = int(Facilities.CAPACITY[level - 1] * 0.8)
 		c.cash = 30000
+		if scene in ["hub", "season", "report", "goal", "intro"]:
+			while not Plot.next(c).is_empty():
+				c.see_beat(Plot.next(c).id)
+			for p in c.visitors().slice(1):
+				c.see_chapter(p.id, 0 if Quests.chapter(p).has("choice") else -1)
+				p.progress = Quests.chapter(p).quest[1] * 0.6 if Quests.chapter(p).quest[2] == "total" else 0.0
 		if scene == "season":
 			while not c.league.finished():
 				c.league.play_round(2, 1)
@@ -46,14 +54,81 @@ func _run() -> void:
 	root.add_child(main)
 	await _wait(1.0)
 	match scene:
-		"start", "season":
+		"season":
 			await _shot("a")
-		"hub":
-			for t: String in ["Match", "Club", "Squad", "League"]:
-				var hub: Hub = main.ui.get_child(0)
-				hub.tab = t
-				hub.refresh()
+		"title":
+			await _shot("a")
+			main._new_club(0)
+			await _wait(0.6)
+			await _shot("new")
+			main._title_act("settings", 0)
+			await _wait(0.3)
+			await _shot("settings")
+			main._title_act("how to play", 0)
+			await _wait(0.3)
+			await _shot("help")
+		"story":
+			await _wait(1.5)
+			await _shot("edith")
+			for who: String in ["vane", "walt", "priya"]:
+				main._play_beat(Plot.find(who))
+				await _wait(1.8)
+				await _shot(who)
+			main._play_chapter(main.club.squad[2].id)
+			await _wait(1.8)
+			await _shot("okoro")
+			main._scene(StoryScreen.ending(main.club.squad[2], {"title": "The round", "end": "Mrs. Adley hugged me.", "reward": {}, "trait": ""}), main.club.kit())
+			await _wait(1.6)
+			await _shot("smile")
+			main._play_chapter(main.club.squad[2].id)
+			var s: StoryScreen = main.ui.get_child(0)
+			while not s.ended:
+				s.reveal = 1e6
+				await _wait(0.1)
+				s._next()
+			await _wait(0.3)
+			await _shot("quest")
+			main.club.squad[13].step = 1
+			main._play_chapter(main.club.squad[13].id)
+			s = main.ui.get_child(0)
+			while s.list.get_child_count() == 0:
+				s.reveal = 1e6
+				await _wait(0.1)
+				s._next()
+			await _wait(0.5)
+			await _shot("choice")
+		"intro":
+			main.play_match()
+			for i in 5:
+				await _wait(1.9)
+				await _shot(str(i))
+		"weather":
+			for kind in Weather.KINDS:
+				main.force_weather = kind
+				main.play_match()
+				var v: MatchView = main.world
+				await _wait(2.5)
+				await _shot(kind + "_wide")
+				v.set_process(false)
+				v.set_physics_process(false)
+				v.stadium.near_side.visible = true
+				v.stadium.close_up(true)
+				var p: Vector3 = v.ball_mesh.position
+				v.cam.position = p + Vector3(4.5, 1.5, 6.5)
+				v.cam.look_at(p + Vector3(0, 1.1, 0))
+				v.cam.fov = 45
 				await _wait(0.3)
+				await _shot(kind + "_low")
+				v.cam.position = Vector3(70, 40, 78)
+				v.cam.look_at(Vector3(-8, 0, -10))
+				v.cam.fov = 48
+				await _wait(0.2)
+				await _shot(kind + "_air")
+		"hub":
+			for t: String in Hub.TABS:
+				var hub: Hub = main.ui.get_child(0)
+				hub.open_tab(t)
+				await _wait(1.8)
 				await _shot(t.to_lower())
 		"match":
 			main.play_match()
@@ -85,6 +160,7 @@ func _run() -> void:
 				for i in 60:
 					v.sim.tick()
 					v._record()
+					v._react()
 					if not v.sim.goals.is_empty():
 						break
 				await process_frame
@@ -93,13 +169,17 @@ func _run() -> void:
 			await _wait(3.5)
 			await _shot("replay")
 			if scene == "report":
-				v.replay_at = -1.0
+				v.angle = -1
+				v.hud.replaying = false
 				v.replay_done = true
 				while v.sim.phase != MatchSim.Phase.FULL_TIME:
 					v.sim.tick()
-				await _wait(3.0)
+				while main.ui.get_child_count() == 0:
+					await _wait(0.2)
+				await _wait(1.0)
 				await _shot("a")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
+	print("DONE ", scene)
 	quit()
 
 func _key(code: Key, down: bool) -> void:

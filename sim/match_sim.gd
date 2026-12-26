@@ -104,6 +104,10 @@ func pressure(p: SimPlayer) -> float:
 			best = minf(best, q.pos.distance_to(p.pos))
 	return 1.0 - best / 3.0
 
+## The last quarter of an hour, when some players come alive.
+func late(p: SimPlayer) -> bool:
+	return clock >= 75.0 and p.card.has("clutch")
+
 # --- Tick ---------------------------------------------------------------
 
 func tick() -> void:
@@ -312,6 +316,10 @@ func _drive(p: SimPlayer, wanted: Vector2, sprinting: bool) -> void:
 		p.facing = rotate_toward(p.facing, look, 14.0 * DT)
 	if sprinting and speed > 5.6:
 		var tired := lerpf(0.022, 0.012, p.a("physical")) * 150.0 / half_seconds
+		if p.card.has("engine"):
+			tired *= 0.5
+		if late(p):
+			tired = 0.0
 		p.stamina = maxf(0.0, p.stamina - tired * DT)
 		p.tally.run += speed * DT
 	else:
@@ -414,7 +422,7 @@ func _contacts() -> void:
 	if not _touch(best):
 		return
 	var rel := (Vector2(ball.vel.x, ball.vel.z) - best.vel).length()
-	var can := 15.0 + 13.0 * best.a("dribbling") + (6.0 if best == pass_to else 0.0)
+	var can := 15.0 + 13.0 * best.a("dribbling") + (6.0 if best == pass_to else 0.0) + (8.0 if best.card.has("magnet") else 0.0)
 	if rel <= can * rng.randf_range(0.85, 1.15):
 		shot_age = 99.0
 		_gain(best)
@@ -436,8 +444,9 @@ func _header(p: SimPlayer) -> void:
 	if here.distance_to(g) < 13.0:
 		var aim := Vector3(g.x, rng.randf_range(0.3, 2.2), rng.randf_range(-3.2, 3.2))
 		_count_shot(p, 0.45)
-		var v := Ball.launch(ball.pos, aim, lerpf(11.0, 16.0, p.a("physical")))
-		ball.vel = v.rotated(Vector3.UP, rng.randfn(0.0, lerpf(0.16, 0.07, p.a("shooting"))))
+		var tower := p.card.has("tower")
+		var v := Ball.launch(ball.pos, aim, lerpf(11.0, 16.0, p.a("physical")) * (1.15 if tower else 1.0))
+		ball.vel = v.rotated(Vector3.UP, rng.randfn(0.0, lerpf(0.16, 0.07, p.a("shooting")) * (0.6 if tower else 1.0)))
 		return
 	var mate := TeamAI.header_mate(self, p)
 	if mate != null and here.distance_to(goal_of(p.team)) > 22.0:
@@ -464,7 +473,8 @@ func _try_save(k: SimPlayer) -> bool:
 	if off.length() > reach or ball.pos.y > 2.55:
 		return false
 	var hard := clampf((speed - 12.0) / 22.0, 0.0, 1.0)
-	if rng.randf() < lerpf(0.10, 0.02, k.a("keeping")) + hard * (0.04 + 0.42 * stretch):
+	var miss := lerpf(0.10, 0.02, k.a("keeping")) + hard * (0.04 + 0.42 * stretch)
+	if rng.randf() < miss * (0.75 if k.card.has("hands") else 1.0):
 		k.no_touch = 0.5
 		events.append({"type": "kick", "power": 0.3})
 		ball.vel *= 0.75
@@ -567,7 +577,7 @@ func play_to(p: SimPlayer, mate: SimPlayer, to: Vector2, lofted: bool) -> void:
 	var d := to - Vector2(from.x, from.z)
 	var dist := maxf(d.length(), 1.0)
 	p.facing = d.angle()
-	var wobble := lerpf(0.075, 0.018, p.a("passing")) * (1.0 + pressure(p))
+	var wobble := lerpf(0.075, 0.018, p.a("passing")) * (1.0 + pressure(p) * (0.0 if p.card.has("vision") else 1.0))
 	if thrown:
 		from.y = 2.0
 		ball.pos.y = 2.0
@@ -587,6 +597,14 @@ func shoot(p: SimPlayer, at: Vector3, power: float, placed: bool) -> void:
 	_count_shot(p, 1.0)
 	var speed := lerpf(17.0, lerpf(26.0, 33.0, p.a("shooting")), power)
 	var wobble := lerpf(0.115, 0.04, p.a("shooting")) * (1.0 + pressure(p) * 0.8) * lerpf(0.8, 1.3, power)
+	var far := from.distance_to(goal_of(1 - p.team)) > 17.0
+	if p.card.has("finisher") and not far:
+		wobble *= 0.65
+	if p.card.has("long_shot") and far:
+		speed *= 1.08
+		wobble *= 0.7
+	if late(p):
+		wobble *= 0.7
 	if placed:
 		speed *= 0.82
 		wobble *= 0.75
@@ -663,9 +681,13 @@ func _tackles() -> void:
 				skill -= 0.08
 			if slide:
 				skill += 0.12
+			if p.card.has("wall"):
+				skill += 0.08
+			if victim.card.has("dancer"):
+				skill -= 0.10
 			if rng.randf() < skill:
 				_win_ball(p, victim, slide)
-			elif rng.randf() < (0.4 if slide else 0.07) + (0.15 if behind else 0.0):
+			elif rng.randf() < ((0.4 if slide else 0.07) + (0.15 if behind else 0.0)) * (0.5 if p.card.has("wall") else 1.0):
 				_foul(p, victim, slide)
 				return
 		elif slide and to_man < 0.75:

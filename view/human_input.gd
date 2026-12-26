@@ -12,6 +12,9 @@ var charging := ""
 var charge := 0.0
 var was := {}
 
+static func skip_pressed() -> bool:
+	return Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_SPACE) or Input.is_physical_key_pressed(KEY_ENTER) or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
+
 func read(sim: MatchSim, side: int, dt: float) -> void:
 	var c := sim.commands[side]
 	var move := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")

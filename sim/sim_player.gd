@@ -47,6 +47,8 @@ func enter(next: State, seconds: float, toward := Vector2.ZERO) -> void:
 
 func top_speed(sprinting: bool, with_ball: bool) -> float:
 	var s := lerpf(7.0, 9.3, a("pace")) if sprinting else 5.4
+	if sprinting and card.has("rocket"):
+		s *= 1.035
 	s *= lerpf(0.86, 1.0, stamina)
 	if with_ball:
 		s *= lerpf(0.84, 0.95, a("dribbling"))
